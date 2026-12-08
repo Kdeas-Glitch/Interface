@@ -1,0 +1,2 @@
+C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Release\net8.0\browser-wasm\PubTmp\Out\emcc-props.json
+C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Release\net8.0\browser-wasm\PubTmp\Out\web.config
