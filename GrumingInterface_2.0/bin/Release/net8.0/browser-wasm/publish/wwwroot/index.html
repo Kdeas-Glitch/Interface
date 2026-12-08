@@ -26,6 +26,12 @@
         <a href="" class="reload">Reload</a>
         <a class="dismiss">🗙</a>
     </div>
+    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+    <script>
+        if (window.vkBridge) {
+            vkBridge.send('VKWebAppInit');
+        }
+    </script>
     <script src="_framework/blazor.webassembly.js"></script>
 </body>
 
