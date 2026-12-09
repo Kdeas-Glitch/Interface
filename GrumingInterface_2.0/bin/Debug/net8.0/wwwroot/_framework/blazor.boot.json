@@ -1,15 +1,15 @@
 {
   "mainAssemblyName": "GrumingInterface_2.0",
   "resources": {
-    "hash": "sha256-3KDR8+y87n6wDQkNwoxW/zaIKvHtBZ2OB05sGmFxGHs=",
+    "hash": "sha256-LG1G9L652/mEYtxUdtvQ3xT/3+VDls3gZnLrTB33hZs=",
     "jsModuleNative": {
-      "dotnet.native.js": "sha256-D0bzod5lwwSzPR43JC8TTCcZKw+3jIHOk8CZFCRj5is="
+      "dotnet.native.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
     "jsModuleRuntime": {
-      "dotnet.runtime.js": "sha256-OH8zlJkheyf8H9oAbu0wu1oQm9FKy/BKjDk4Bj/va3s="
+      "dotnet.runtime.js": "sha256-yfeZF+44sm5Vmntzx5cJUWTQnreqOew1wNJPII7IWP4="
     },
     "wasmNative": {
-      "dotnet.native.wasm": "sha256-1FiXHTP4dewtkVEvJ/s93FNwgKHgjajc/MAN3sofq6Q="
+      "dotnet.native.wasm": "sha256-Eofly44dOWyqm38tXM2+LqiuBkNn/1PBVC2DqWqZYkI="
     },
     "icu": {
       "icudt_CJK.dat": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
@@ -209,10 +209,16 @@
       "mscorlib.wasm": "sha256-8qWtIcy8fV43tlcx4DxsF45RlkcfK6588vVoxF7be2E=",
       "netstandard.wasm": "sha256-eOgz2RiO4YaPLOMIGgVLNrcfsQhmLQJzR0N7Pu2teXc=",
       "System.Private.CoreLib.wasm": "sha256-F8T63QCIbMPXPQPqTcuyBAw+oVvZSrWjy88j7fiJQZ4=",
-      "GrumingInterface_2.0.wasm": "sha256-zIN85nbzmE/FeK1wIQ8yS0EW5Oc9FhOoYCtKEj8hb00="
+      "GrumingInterface_2.0.wasm": "sha256-gScOATtYNrWtlibHxmqvrGDp2myMAOcNSUStfniWtnQ="
     },
     "pdb": {
-      "GrumingInterface_2.0.pdb": "sha256-asLi4n8eAQcS57tIVhmOT0XkSi8eqMoXplDuGCIUF6Y="
+      "GrumingInterface_2.0.pdb": "sha256-k4Ig1QuJHzqN7c5KGdbOO54qefJ7zITWTEhFN3vojk0="
+    },
+    "libraryInitializers": {
+      "_framework/Microsoft.NET.Sdk.WebAssembly.HotReload.1sfgfrq9p2.lib.module.js": "sha256-4U60zEh1FRtYUqtV3mS3uC+4RwxpqPYiRh4QKdmcuk4="
+    },
+    "modulesAfterConfigLoaded": {
+      "../_framework/Microsoft.NET.Sdk.WebAssembly.HotReload.1sfgfrq9p2.lib.module.js": "sha256-4U60zEh1FRtYUqtV3mS3uC+4RwxpqPYiRh4QKdmcuk4="
     }
   },
   "cacheBootResources": true,

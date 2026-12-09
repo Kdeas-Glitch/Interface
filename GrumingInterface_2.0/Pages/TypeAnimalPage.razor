@@ -29,6 +29,13 @@
        @bind="name"
        @bind:event="oninput" />
 
+
+<input id="Filter"
+       type="text"
+       @bind="name"
+
+       @bind:event="oninput" />
+
 <button @onclick="PostAnimal">Сохранить</button>
 <button @onclick="DeleteAnimal">Удалить</button>
 
@@ -38,18 +45,25 @@
 @code {
 
     private string name = "";
+    private string fil = "";
 
     private int? SelectedIdType;
     private TypeAnimal? SelectedItem => Items.FirstOrDefault(x => x.IdType == SelectedIdType);
 
     private List<TypeAnimal> Items = new();
 
-
+    private void Filter()
+    {
+        if (fil != "")
+        {
+            Items = Items.Where(i => i.Name == fil).ToList();
+        }
+    }
 
     private void SelectItem(TypeAnimal item)
     {
         SelectedIdType = SelectedIdType == item.IdType ? null : item.IdType;
-        if (name == "")
+        if (SelectedIdType != null)
             name = item.Name;
         else
             name = "";

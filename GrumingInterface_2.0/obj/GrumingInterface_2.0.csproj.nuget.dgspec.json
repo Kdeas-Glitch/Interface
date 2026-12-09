@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\HardShop\\Desktop\\Projects\\kurs\\GrumingInterface_2.0\\GrumingInterface_2.0\\GrumingInterface_2.0.csproj": {}
+    "C:\\Users\\st310-04\\Desktop\\Демин\\Interface\\GrumingInterface_2.0\\GrumingInterface_2.0.csproj": {}
   },
   "projects": {
-    "C:\\Users\\HardShop\\Desktop\\Projects\\kurs\\GrumingInterface_2.0\\GrumingInterface_2.0\\GrumingInterface_2.0.csproj": {
+    "C:\\Users\\st310-04\\Desktop\\Демин\\Interface\\GrumingInterface_2.0\\GrumingInterface_2.0.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\HardShop\\Desktop\\Projects\\kurs\\GrumingInterface_2.0\\GrumingInterface_2.0\\GrumingInterface_2.0.csproj",
+        "projectUniqueName": "C:\\Users\\st310-04\\Desktop\\Демин\\Interface\\GrumingInterface_2.0\\GrumingInterface_2.0.csproj",
         "projectName": "GrumingInterface_2.0",
-        "projectPath": "C:\\Users\\HardShop\\Desktop\\Projects\\kurs\\GrumingInterface_2.0\\GrumingInterface_2.0\\GrumingInterface_2.0.csproj",
-        "packagesPath": "C:\\Users\\HardShop\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\HardShop\\Desktop\\Projects\\kurs\\GrumingInterface_2.0\\GrumingInterface_2.0\\obj\\",
+        "projectPath": "C:\\Users\\st310-04\\Desktop\\Демин\\Interface\\GrumingInterface_2.0\\GrumingInterface_2.0.csproj",
+        "packagesPath": "C:\\Users\\st310-04\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\st310-04\\Desktop\\Демин\\Interface\\GrumingInterface_2.0\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\HardShop\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\st310-04\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -25,12 +25,12 @@
           "net8.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\dotnet\\library-packs": {},
+          "C:\\Packages": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net8.0": {
+            "framework": "net8.0",
             "targetAlias": "net8.0",
             "projectReferences": {}
           }
@@ -45,10 +45,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net8.0": {
+          "framework": "net8.0",
           "targetAlias": "net8.0",
           "dependencies": {
             "Microsoft.AspNetCore.Components.WebAssembly": {
@@ -63,13 +64,13 @@
             "Microsoft.NET.ILLink.Tasks": {
               "suppressParent": "All",
               "target": "Package",
-              "version": "[8.0.20, )",
+              "version": "[8.0.34, )",
               "autoReferenced": true
             },
             "Microsoft.NET.Sdk.WebAssembly.Pack": {
               "suppressParent": "All",
               "target": "Package",
-              "version": "[9.0.9, )",
+              "version": "[11.0.0, )",
               "autoReferenced": true
             }
           },
@@ -87,7 +88,7 @@
           "downloadDependencies": [
             {
               "name": "Microsoft.NETCore.App.Runtime.Mono.browser-wasm",
-              "version": "[8.0.20, 8.0.20]"
+              "version": "[8.0.34, 8.0.34]"
             }
           ],
           "frameworkReferences": {
@@ -95,7 +96,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json"
         }
       },
       "runtimes": {
