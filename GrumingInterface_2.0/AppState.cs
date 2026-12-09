@@ -1,33 +1,41 @@
-﻿namespace GrumingInterface_2._0
+﻿using GrumingInterface_2_0.Models;
+using Microsoft.JSInterop;
+
+namespace GrumingInterface_2._0
 {
     public class AppState
     {
-        public long? VkUserId { get; private set; }
-        public string UserFullName { get; private set; } = "Гость";
-        public bool IsAuthenticated => VkUserId.HasValue;
+        private bool _initialized;
+        private readonly IJSRuntime _js;
+
+        public VkUserDto? User = null;
 
         public HttpClient client = new();
 
         public AppState()
         {
             client.BaseAddress = new Uri("https://324rwtk0-7073.euw.devtunnels.ms/");
+
+            InitializeAsync();
+        }
+
+        public async Task InitializeAsync()
+        {
+            if (_initialized) return;
+
+            try
+            {
+                User = await _js.InvokeAsync<VkUserDto?>("getVkUserInfo");
+                _initialized = true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка получения пользователя VK: {ex.Message}");
+            }
         }
 
         public event Action? OnChange;
 
-        public void SetVkUser(long vkUserId, string firstName, string lastName)
-        {
-            VkUserId = vkUserId;
-            UserFullName = $"{firstName} {lastName}".Trim();
-            NotifyStateChanged();
-        }
-
-        public void ClearUser()
-        {
-            VkUserId = null;
-            UserFullName = "Гость";
-            NotifyStateChanged();
-        }
 
         private void NotifyStateChanged() => OnChange?.Invoke();
     }

@@ -28,16 +28,32 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = QXBwLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/Breeding.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQnJlZWRpbmcucmF6b3I=
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/AdminPages/Breeding.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5QYWdlc1xCcmVlZGluZy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/ClientPage.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGFnZS5yYXpvcg==
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/AdminPages/Services.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5QYWdlc1xTZXJ2aWNlcy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/ClientPetes.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGV0ZXMucmF6b3I=
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/AdminPages/TypeAnimalPage.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5QYWdlc1xUeXBlQW5pbWFsUGFnZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/ClientPages/ClientPage.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGFnZXNcQ2xpZW50UGFnZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/ClientPages/ClientPetes.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGFnZXNcQ2xpZW50UGV0ZXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/ClientPages/MainPage.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGFnZXNcTWFpblBhZ2UucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/ClientPages/RegistrationPage.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGFnZXNcUmVnaXN0cmF0aW9uUGFnZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/Counter.razor]
@@ -46,18 +62,6 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/Home.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSG9tZS5yYXpvcg==
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/Services.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2VydmljZXMucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/TypeAnimalPage.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVHlwZUFuaW1hbFBhZ2UucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/Weather.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcV2VhdGhlci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/_Imports.razor]

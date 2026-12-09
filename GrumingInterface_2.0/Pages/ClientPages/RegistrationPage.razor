@@ -1,0 +1,49 @@
+﻿@page "/Registration"
+@inject AppState State
+@inject IJSRuntime JS
+
+<h3>Регистрация</h3>
+
+<div>
+    <p>ФИО: </p>
+    <input type="text" @bind=fio/>
+</div>
+
+<div>
+    <p>Номер телефона: </p>
+    <input type="number" @bind=number />
+</div>
+
+<button></button>
+
+@code {
+    public string fio="";
+    public int? number=8;
+    private long vk = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        vk = State.User.Id;
+    }
+
+    public async void Registrate()
+    {
+        if (fio == "")
+            return;
+
+        var r = await State.client.PostAsJsonAsync(
+                $"api/Users",
+                new
+                {
+                    fio = this.fio,
+                    num = number,
+                    vk = this.vk
+                }
+            );
+
+        if (r.IsSuccessStatusCode)
+        {
+            
+        }
+    }
+}
