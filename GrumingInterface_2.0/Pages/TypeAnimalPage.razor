@@ -86,14 +86,16 @@
 
     private async Task GetList()
     {
-        Items.Clear();
+        AllItems.Clear();
 
         var l = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
 
         foreach (var i in l)
         {
-            Items.Add(i);
+            AllItems.Add(i);
         }
+
+        Items = AllItems;
     }
 
     private async Task PostAnimal()
