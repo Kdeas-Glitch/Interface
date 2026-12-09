@@ -7,8 +7,9 @@
 
 <input id="Filter"
        type="text"
-       value="@fil"
-       @oninput="e=> Filter(e,fil)"/>
+       @bind="fil"
+       @bind:event="oninput"
+       @bind:after="Filter" />
 
 <ul class="item-list">
 
@@ -52,12 +53,19 @@
     private TypeAnimal? SelectedItem => Items.FirstOrDefault(x => x.IdType == SelectedIdType);
 
     private List<TypeAnimal> Items = new();
+    private List<TypeAnimal> AllItems = new();
 
-    private  void Filter(ChangeEventArgs e,string s)
+    private void Filter()
     {
-        if (s != "")
+        if (string.IsNullOrWhiteSpace(fil))
         {
-            Items = Items.Where(i => i.Name == s).ToList();
+            Items = AllItems.ToList();
+        }
+        else
+        {
+            Items = AllItems
+                .Where(i => i.Name != null && i.Name.Contains(fil, StringComparison.OrdinalIgnoreCase))
+                .ToList();
         }
     }
 
