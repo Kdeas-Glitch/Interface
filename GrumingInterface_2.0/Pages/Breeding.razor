@@ -5,6 +5,12 @@
 
 <h1 class="qwe">Породы животных</h1>
 
+<input id="Filter"
+       type="text"
+       @bind="fil"
+       @bind:event="oninput"
+       @bind:after="Filter" />
+
 <ul class="item-list">
 
     @foreach (var item in Items)
@@ -14,9 +20,7 @@
         <li @key="item.IdBreed"
             class="item-card @(isSelected ? "selected" : "")"
             @onclick="() => SelectItem(item)">
-            <strong>@item.Name: 
-            <p>Доп Время @item.Markup; Доп Цена @item.AddTime; </p>
-            </strong>
+            <strong>@item.Name: </strong>
         </li>
     }
 </ul>
@@ -45,8 +49,10 @@
 @code {
 
     private List<Breed> Items = new();
+    private List<Breed> AllItems = new();
 
     private string name = "";
+    private string fil = "";
     private int MarkUp = 0;
     private int TimeUp = 0;
 
@@ -54,7 +60,19 @@
     private Breed? SelectedItem => Items.FirstOrDefault(x => x.IdBreed == SelectedIdBreed);
 
 
-
+    private void Filter()
+    {
+        if (string.IsNullOrWhiteSpace(fil))
+        {
+            Items = AllItems.ToList();
+        }
+        else
+        {
+            Items = AllItems
+                .Where(i => i.Name != null && i.Name.Contains(fil, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
 
     private void SelectItem(Breed item)
     {
