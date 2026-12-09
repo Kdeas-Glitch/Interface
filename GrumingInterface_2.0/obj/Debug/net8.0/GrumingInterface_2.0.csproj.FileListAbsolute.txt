@@ -1679,6 +1679,6 @@ C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\ne
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\refint\GrumingInterface_2.0.dll
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\GrumingInterface_2.0.pdb
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\ref\GrumingInterface_2.0.dll
-C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\084lpjnd5h-{0}-76u3d4iltw-76u3d4iltw.gz
-C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ixbgry5crh-{0}-1bi3uo0ffa-1bi3uo0ffa.gz
-C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\mhkmyf2g8e-{0}-kffuwla1jz-kffuwla1jz.gz
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\084lpjnd5h-{0}-t5oej9x4ms-t5oej9x4ms.gz
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ixbgry5crh-{0}-gq96b4vsgm-gq96b4vsgm.gz
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\mhkmyf2g8e-{0}-4wi7b9u2uk-4wi7b9u2uk.gz

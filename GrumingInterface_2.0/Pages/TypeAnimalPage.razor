@@ -5,6 +5,11 @@
 
 <h1 class="qwe">Виды животных</h1>
 
+<input id="Filter"
+       type="text"
+       value="@fil"
+       @oninput="e=> Filter(e,fil)"/>
+
 <ul class="item-list">
 
     @foreach (var item in Items)
@@ -30,11 +35,7 @@
        @bind:event="oninput" />
 
 
-<input id="Filter"
-       type="text"
-       @bind="name"
 
-       @bind:event="oninput" />
 
 <button @onclick="PostAnimal">Сохранить</button>
 <button @onclick="DeleteAnimal">Удалить</button>
@@ -52,11 +53,11 @@
 
     private List<TypeAnimal> Items = new();
 
-    private void Filter()
+    private  void Filter(ChangeEventArgs e,string s)
     {
-        if (fil != "")
+        if (s != "")
         {
-            Items = Items.Where(i => i.Name == fil).ToList();
+            Items = Items.Where(i => i.Name == s).ToList();
         }
     }
 
