@@ -28,11 +28,12 @@
     </div>
 
     <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
     <script>
         if (window.vkBridge) {
-            vkBridge.send('VKWebAppInit').catch((err) => {
-                console.warn('VKWebAppInit error:', err);
-            });
+            vkBridge.send('VKWebAppInit')
+            .then(data => console.log('VKWebAppInit OK:', data))
+            .catch(err => console.error('VKWebAppInit ERR:', err));
         }
     </script>
     <script src="_framework/blazor.webassembly.js"></script>
