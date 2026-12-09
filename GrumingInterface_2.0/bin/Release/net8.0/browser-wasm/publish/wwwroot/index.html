@@ -27,15 +27,17 @@
         <a class="dismiss">🗙</a>
     </div>
 
-    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
-    <script>
+    <script src="js/vk-bridge.min.js"></script>
+        <script>
         if (window.vkBridge) {
-            vkBridge.send('VKWebAppInit')
-            .then(data => console.log('VKWebAppInit OK:', data))
-            .catch(err => console.error('VKWebAppInit ERR:', err));
+            window.vkBridge.send('VKWebAppInit')
+            .then(() => console.log('VKWebAppInit OK'))
+            .catch(err => console.error('VKWebAppInit ERR', err));
+        } else {
+            console.error('vkBridge не загрузился');
         }
-    </script>
-    <script src="_framework/blazor.webassembly.js"></script>
+        </script>
+        <script src="_framework/blazor.webassembly.js"></script>
     <script>
         window.getVkUserInfo = async function () {
             if (!window.vkBridge) return null;
