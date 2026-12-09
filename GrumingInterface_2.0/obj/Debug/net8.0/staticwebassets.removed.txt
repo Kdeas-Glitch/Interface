@@ -1,0 +1,11 @@
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\dotnet.js
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\dotnet.native.js
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\dotnet.runtime.js
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\dotnet.js.map
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\dotnet.runtime.js.map
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\dotnet.native.wasm
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\icudt_CJK.dat
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\icudt_EFIGS.dat
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\icudt_no_CJK.dat
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\emcc-props.json
+C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\fx\GrumingInterface_2.0\_framework\GrumingInterface_2.0.pdb

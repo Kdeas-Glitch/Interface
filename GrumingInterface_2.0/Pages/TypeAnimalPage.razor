@@ -5,6 +5,12 @@
 
 <h1 class="qwe">Виды животных</h1>
 
+<input id="Filter"
+       type="text"
+       @bind="fil"
+       @bind:event="oninput"
+       @bind:after="Filter" />
+
 <ul class="item-list">
 
     @foreach (var item in Items)
@@ -29,6 +35,9 @@
        @bind="name"
        @bind:event="oninput" />
 
+
+
+
 <button @onclick="PostAnimal">Сохранить</button>
 <button @onclick="DeleteAnimal">Удалить</button>
 
@@ -38,18 +47,32 @@
 @code {
 
     private string name = "";
+    private string fil = "";
 
     private int? SelectedIdType;
     private TypeAnimal? SelectedItem => Items.FirstOrDefault(x => x.IdType == SelectedIdType);
 
     private List<TypeAnimal> Items = new();
+    private List<TypeAnimal> AllItems = new();
 
-
+    private void Filter()
+    {
+        if (string.IsNullOrWhiteSpace(fil))
+        {
+            Items = AllItems.ToList();
+        }
+        else
+        {
+            Items = AllItems
+                .Where(i => i.Name != null && i.Name.Contains(fil, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
 
     private void SelectItem(TypeAnimal item)
     {
         SelectedIdType = SelectedIdType == item.IdType ? null : item.IdType;
-        if (name == "")
+        if (SelectedIdType != null)
             name = item.Name;
         else
             name = "";
@@ -63,14 +86,16 @@
 
     private async Task GetList()
     {
-        Items.Clear();
+        AllItems.Clear();
 
         var l = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
 
         foreach (var i in l)
         {
-            Items.Add(i);
+            AllItems.Add(i);
         }
+
+        Items = AllItems;
     }
 
     private async Task PostAnimal()
