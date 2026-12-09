@@ -10,7 +10,7 @@
 
         public AppState()
         {
-            client.BaseAddress = new Uri("https://localhost:7073/");
+            client.BaseAddress = new Uri("https://324rwtk0-7073.euw.devtunnels.ms/");
         }
 
         public event Action? OnChange;
