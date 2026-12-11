@@ -1,8 +1,10 @@
+wwwroot\.nojekyll
 wwwroot\css\app.css
 wwwroot\css\bootstrap\bootstrap.min.css
 wwwroot\css\bootstrap\bootstrap.min.css.map
 wwwroot\favicon.png
 wwwroot\icon-192.png
-wwwroot\js\browser.min.js
-wwwroot\sample-data\weather.json
 wwwroot\index.html
+wwwroot\Interface\js\vk-bridge.min.js
+wwwroot\js\vk-bridge.min.js
+wwwroot\sample-data\weather.json

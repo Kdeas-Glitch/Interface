@@ -24,6 +24,9 @@
     protected override async Task OnInitializedAsync()
     {
         vk = State.User.Id;
+
+        fio = State.User.FirstName;
+
     }
 
     public async void Registrate()
