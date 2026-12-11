@@ -1024,9 +1024,6 @@ C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.
 C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\84savtsqjx-tptq2av103.gz
 C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ehxry8qd2y-lfu7j35m59.gz
 C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ers01dwkgy-oyz0vx2fzb.gz
-C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\084lpjnd5h-wt0g8bwkn8.gz
-C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ixbgry5crh-qsa7ggs662.gz
-C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\mhkmyf2g8e-xvrsqmc8ah.gz
 C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\staticwebassets.build.json
 C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\staticwebassets.build.json.cache
 C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\staticwebassets.development.json
@@ -1682,3 +1679,6 @@ C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\ne
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\084lpjnd5h-{0}-t5oej9x4ms-t5oej9x4ms.gz
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ixbgry5crh-{0}-gq96b4vsgm-gq96b4vsgm.gz
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\mhkmyf2g8e-{0}-4wi7b9u2uk-4wi7b9u2uk.gz
+C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\084lpjnd5h-ung7tupnc3.gz
+C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ixbgry5crh-niq7vvdtjb.gz
+C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\mhkmyf2g8e-9hz33obrqx.gz

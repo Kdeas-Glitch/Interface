@@ -16,11 +16,14 @@ namespace GrumingInterface_2._0
         {
             client.BaseAddress = new Uri("https://324rwtk0-7073.euw.devtunnels.ms/");
 
-            //InitializeAsync();
+            InitializeAsync();
         }
 
         public async Task InitializeAsync()
         {
+            if (_js is null)
+                return;
+
             if (_initialized) return;
 
             try
