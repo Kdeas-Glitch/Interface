@@ -27,22 +27,21 @@
         <a class="dismiss">🗙</a>
     </div>
     <script src="js/vk-bridge.min.js"></script>
-        <script>
-        if (window.vkBridge) {
-            window.vkBridge.send('VKWebAppInit')
+    <script>
+    if (window.vkBridge) {
+        window.vkBridge.send('VKWebAppInit')
             .then(() => console.log('VKWebAppInit OK'))
             .catch(err => console.error('VKWebAppInit ERR', err));
-        } else {
-            console.error('vkBridge не загрузился');
-        }
-        </script>
-        <script src="_framework/blazor.webassembly.js"></script>
-    <script>
-        window.getVkUserInfo = async function () {
-            if (!window.vkBridge) return null;
-            return await vkBridge.send('VKWebAppGetUserInfo');
-        };
-    </script>
+    } else {
+        console.error('vkBridge не загрузился');
+    }
+
+    window.getVkUserInfo = async function () {
+        if (!window.vkBridge) return null;
+        return await vkBridge.send('VKWebAppGetUserInfo');
+    };
+</script>
+<script src="_framework/blazor.webassembly.js"></script>
 </body>
 
 </html>
