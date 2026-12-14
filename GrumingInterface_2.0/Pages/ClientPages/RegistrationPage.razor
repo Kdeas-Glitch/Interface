@@ -50,6 +50,7 @@
         if (r.IsSuccessStatusCode)
         {
             await JS.InvokeVoidAsync("console.log", "[Blazor] Всё ок");
+            State.SetError("");
         }
     }
 }
