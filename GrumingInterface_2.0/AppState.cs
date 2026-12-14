@@ -48,9 +48,9 @@ namespace GrumingInterface_2._0
                     reg = false;
                 else
                 {
-                    User.Role = r.Content.ReadAsStringAsync().Result;//проверить на админа
+                    var ans = r.Content.ReadAsStringAsync().Result; //проверить на админа
 
-                    await js.InvokeVoidAsync("console.log", "Роль: ",User.Role);
+                    await js.InvokeVoidAsync("console.log", "Роль: ", ans);
 
                     reg = true;
                 }

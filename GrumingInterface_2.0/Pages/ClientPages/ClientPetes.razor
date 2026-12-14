@@ -1,7 +1,7 @@
 ﻿@page "/Petes"
 @inject AppState State
 
-<PageTitle>Виды животных</PageTitle>
+<PageTitle>Мои Питомцы</PageTitle>
 
 <h1 class="qwe">Питомцы</h1>
 
@@ -12,9 +12,13 @@
         bool isSelected = SelectedIdType == item.IdType;
 
         <li @key="item.IdType"
+
             class="item-card @(isSelected ? "selected" : "")"
+
             @onclick="() => SelectItem(item)">
+
             <strong>@item.Name</strong>
+
         </li>
 
 
@@ -48,6 +52,7 @@
 
         foreach (var i in l)
         {
+            if(i.IdClient == State.User.Id)
             Items.Add(i);
         }
     }
