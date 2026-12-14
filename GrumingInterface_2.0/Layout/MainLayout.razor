@@ -1,5 +1,7 @@
 ﻿@inherits LayoutComponentBase
 @inject AppState State
+@implements IDisposable
+
 <div class="page">
     <div class="sidebar">
         <NavMenu />
@@ -11,7 +13,7 @@
             {
                 <div class="alert alert-danger m-2 d-flex justify-content-between align-items-center" role="alert">
                     <span>@State.LastError</span>
-                    <button type="button" class="btn-close" @onclick="() => State.SetError(string.Empty)"></button>
+                    <button type="button" class="btn-close" @onclick="() => State.SetError(null)"></button>
                 </div>
             }
             @Body
@@ -20,13 +22,13 @@
 </div>
 
 @code {
-    // protected override void OnInitialized()
-    // {
-    //     State.OnChange += StateHasChanged;
-    // }
+    protected override void OnInitialized()
+    {
+        State.OnChange += StateHasChanged;
+    }
 
-    // public void Dispose()
-    // {
-    //     State.OnChange -= StateHasChanged;
-    // }
+    public void Dispose()
+    {
+        State.OnChange -= StateHasChanged;
+    }
 }
