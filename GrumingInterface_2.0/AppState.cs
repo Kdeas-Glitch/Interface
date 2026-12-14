@@ -24,16 +24,19 @@ namespace GrumingInterface_2._0
             if (_js is null)
                 return;
 
-            if (_initialized) return;
+            await _js.InvokeVoidAsync("console.log", "[Blazor] Начинаю запрос профиля...");
+            if (_initialized)
+                return;
 
             try
             {
                 User = await _js.InvokeAsync<VkUserDto?>("getVkUserInfo");
+                await _js.InvokeVoidAsync("console.log", "[Blazor] Профиль загружен:", User);
                 _initialized = true;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка получения пользователя VK: {ex.Message}");
+                await _js.InvokeVoidAsync("console.error", "[Blazor] Сбой:", ex.Message);
             }
         }
 
