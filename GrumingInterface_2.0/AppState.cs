@@ -44,6 +44,8 @@ namespace GrumingInterface_2._0
                     }
                 );
 
+                await js.InvokeVoidAsync("console.log", "[Blazor] Статус:", r.StatusCode,' ', HttpStatusCode.NoContent);
+
                 if (r.StatusCode == HttpStatusCode.NoContent)
                     reg = false;
                 else 
