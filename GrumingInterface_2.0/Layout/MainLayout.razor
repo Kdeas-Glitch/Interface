@@ -8,13 +8,13 @@
 
     <main>
         <article class="content px-4">
-            @if (!string.IsNullOrEmpty(State.LastError))
+            @* @if (!string.IsNullOrEmpty(State.LastError))
             {
                 <div class="alert alert-danger m-2 d-flex justify-content-between align-items-center" role="alert">
                     <span>@State.LastError</span>
                     <button type="button" class="btn-close" @onclick="() => State.SetError(string.Empty)"></button>
                 </div>
-            }
+            } *@
             @Body
         </article>
     </main>
