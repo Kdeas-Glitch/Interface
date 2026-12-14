@@ -17,25 +17,4 @@ Welcome to your new app.
 @code {
     public string name = "";
 
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadUser();
-    }
-
-    private async Task LoadUser()
-    {
-        await JS.InvokeVoidAsync("console.log", "[Blazor] Начинаю запрос профиля...");
-
-        try
-        {
-            var user = await JS.InvokeAsync<object>("getVkUserInfo");
-            
-            await JS.InvokeVoidAsync("console.log", "[Blazor] Профиль загружен:", user);
-        }
-        catch (Exception ex)
-        {
-            await JS.InvokeVoidAsync("console.error", "[Blazor] Сбой:", ex.Message);
-        }
-    }
 }
