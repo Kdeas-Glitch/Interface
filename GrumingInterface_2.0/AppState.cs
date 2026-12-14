@@ -1,5 +1,6 @@
 ﻿using GrumingInterface_2._0.Models;
 using Microsoft.JSInterop;
+using System.Net;
 using System.Net.Http.Json;
 
 namespace GrumingInterface_2._0
@@ -43,12 +44,10 @@ namespace GrumingInterface_2._0
                     }
                 );
 
-                await js.InvokeVoidAsync("console.log", "[Blazor] Результат:", r.StatusCode);
-
-                if (r.IsSuccessStatusCode)
-                    reg = true;
+                if (r.StatusCode == HttpStatusCode.NoContent)
+                    reg = false;
                 else 
-                    reg= false;
+                    reg= true;
             }
             catch (Exception ex)
             {
