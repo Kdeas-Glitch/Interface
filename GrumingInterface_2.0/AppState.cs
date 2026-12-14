@@ -46,8 +46,14 @@ namespace GrumingInterface_2._0
 
                 if (r.StatusCode == HttpStatusCode.NoContent)
                     reg = false;
-                else 
-                    reg= true;
+                else
+                {
+                    User.Role = r.Content.ReadAsStringAsync().Result;//проверить на админа
+
+                    await js.InvokeVoidAsync("console.log", "Роль: ",User.Role);
+
+                    reg = true;
+                }
             }
             catch (Exception ex)
             {
