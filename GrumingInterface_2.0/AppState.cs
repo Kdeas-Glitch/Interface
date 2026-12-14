@@ -42,7 +42,9 @@ namespace GrumingInterface_2._0
                         vkid = User.Id
                     }
                 );
-                await js.InvokeVoidAsync("console.log", "[Blazor] Результат:", r);
+
+                await js.InvokeVoidAsync("console.log", "[Blazor] Результат:", r.StatusCode);
+
                 if (r.IsSuccessStatusCode)
                     reg = true;
                 else 
