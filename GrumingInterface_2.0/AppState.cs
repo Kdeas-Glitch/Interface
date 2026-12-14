@@ -34,6 +34,8 @@ namespace GrumingInterface_2._0
             {
                 User = await js.InvokeAsync<VkUserDto?>("getVkUserInfo");
 
+                await js.InvokeVoidAsync("console.log", "[Blazor] Статус:",User.Id);
+
                 _initialized = true;
 
                 var r = await client.PostAsJsonAsync(
@@ -43,8 +45,6 @@ namespace GrumingInterface_2._0
                         vkid = User.Id
                     }
                 );
-
-                await js.InvokeVoidAsync("console.log", "[Blazor] Статус:", r.StatusCode,' ', HttpStatusCode.NoContent);
 
                 if (r.StatusCode == HttpStatusCode.NoContent)
                     reg = false;
