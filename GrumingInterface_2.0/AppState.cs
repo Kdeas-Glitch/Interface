@@ -34,8 +34,6 @@ namespace GrumingInterface_2._0
             {
                 User = await js.InvokeAsync<VkUserDto?>("getVkUserInfo");
 
-                await js.InvokeVoidAsync("console.log", "[Blazor] Статус:",User.Id);
-
                 _initialized = true;
 
                 var r = await client.PostAsJsonAsync(
@@ -64,6 +62,7 @@ namespace GrumingInterface_2._0
 
         public void SetError(string? message)
         {
+
             LastError = message;
             NotifyStateChanged();
         }
