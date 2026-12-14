@@ -35,6 +35,7 @@
         if (fio == "")
         {
             State.SetError("Введите имя");
+            return;
         }
 
         var r = await State.client.PostAsJsonAsync(
@@ -49,7 +50,8 @@
 
         if (r.IsSuccessStatusCode)
         {
-            await JS.InvokeVoidAsync("console.log", "[Blazor] Всё ок");
+            NavManager.NavigateTo("MainClient");
+
             State.SetError("");
         }
     }
