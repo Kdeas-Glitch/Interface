@@ -14,7 +14,7 @@
     <input type="number" @bind=number />
 </div>
 
-<button></button>
+<button>Зарегестироваться</button>
 
 @code {
     public string fio="";
@@ -26,7 +26,7 @@
     {
         vk = State.User.Id;
 
-        fio = State.User.FirstName;
+        fio = State.User.FirstName+' '+State.User.LastName;
 
     }
 
@@ -47,7 +47,7 @@
 
         if (r.IsSuccessStatusCode)
         {
-            
+            await JS.InvokeVoidAsync("console.log", "[Blazor] Всё ок");
         }
     }
 }
