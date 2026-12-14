@@ -5,7 +5,7 @@
 
 <PageTitle>Home</PageTitle>
 
-<h1 @bind>Hello, world!</h1>
+<h1 >Hello, world!111</h1>
 
 
 
@@ -16,6 +16,12 @@ Welcome to your new app.
 
 @code {
     public string name = "";
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUser();
+    }
 
     private async Task LoadUser()
     {
