@@ -57,6 +57,15 @@ namespace GrumingInterface_2._0
         public event Action? OnChange;
 
 
+        public string? LastError { get; private set; }
+
+        public void SetError(string? message)
+        {
+            LastError = message;
+            NotifyStateChanged();
+        }
+
+
         private void NotifyStateChanged() => OnChange?.Invoke();
     }
 }

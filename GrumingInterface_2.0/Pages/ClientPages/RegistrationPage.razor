@@ -33,7 +33,9 @@
     public async void Registrate()
     {
         if (fio == "")
-            return;
+        {
+            State.SetError("Введите имя");
+        }
 
         var r = await State.client.PostAsJsonAsync(
                 $"api/Users",
