@@ -39,9 +39,10 @@ namespace GrumingInterface_2._0
                 _initialized = true;
 
                 var r = await client.PostAsJsonAsync(
-                    $"api/Users/check/{User.Id}",
+                    $"api/Users/check?vkid={User.Id}",
                     new
                     {
+                        vkid = User.Id
                     }
                 );
 
