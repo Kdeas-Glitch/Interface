@@ -1,11 +1,14 @@
 ﻿using GrumingInterface_2._0.Models;
 using Microsoft.JSInterop;
+using System.Net.Http.Json;
 
 namespace GrumingInterface_2._0
 {
     public class AppState
     {
         private bool _initialized;
+
+        public bool reg = false;
 
         public VkUserDto? User = null;
 
@@ -22,14 +25,28 @@ namespace GrumingInterface_2._0
                 return;
 
             await js.InvokeVoidAsync("console.log", "[Blazor] Начинаю запрос профиля...");
+
             if (_initialized)
                 return;
 
             try
             {
                 User = await js.InvokeAsync<VkUserDto?>("getVkUserInfo");
-                await js.InvokeVoidAsync("console.log", "[Blazor] Профиль загружен:", User);
+
                 _initialized = true;
+
+                var r = await client.PostAsJsonAsync(
+                    $"api/Users/check",
+                    new
+                    {
+                        vkid = User.Id
+                    }
+                );
+
+                if (r.IsSuccessStatusCode)
+                    reg = true;
+                else 
+                    reg= false;
             }
             catch (Exception ex)
             {

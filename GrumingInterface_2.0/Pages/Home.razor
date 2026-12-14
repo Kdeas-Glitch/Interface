@@ -1,16 +1,12 @@
 ﻿@page "/"
 @inject AppState State
 @inject IJSRuntime JS
+@inject NavigationManager NavManager
 
 
 <PageTitle>Home</PageTitle>
 
-<h1 >Hello, world!111</h1>
-
-
-
-
-Welcome to your new app.
+<h1 >Здравствуйте, сейчас вас должно отправить на следующую страницу</h1>
 
 
 
@@ -21,5 +17,15 @@ Welcome to your new app.
     protected override async Task OnInitializedAsync()
     {
         await State.InitializeAsync(JS);
+
+        if (State.reg)
+        {
+            NavManager.NavigateTo("MainClient");
+        }
+        else
+        {
+            NavManager.NavigateTo("Registration");
+            
+        }
     }
 }
