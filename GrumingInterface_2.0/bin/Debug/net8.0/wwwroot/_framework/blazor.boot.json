@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "GrumingInterface_2.0",
   "resources": {
-    "hash": "sha256-x3ITuXLw6NZ2bWo8bXYi1uUFAPVDn6E/cKlNkumEVdQ=",
+    "hash": "sha256-6Jlk0lUfbuQmbydOXmEWUp/IvW2FSypRH8Dwa9lLl1A=",
     "jsModuleNative": {
       "dotnet.native.js": "sha256-D0bzod5lwwSzPR43JC8TTCcZKw+3jIHOk8CZFCRj5is="
     },
@@ -209,10 +209,10 @@
       "mscorlib.wasm": "sha256-8qWtIcy8fV43tlcx4DxsF45RlkcfK6588vVoxF7be2E=",
       "netstandard.wasm": "sha256-eOgz2RiO4YaPLOMIGgVLNrcfsQhmLQJzR0N7Pu2teXc=",
       "System.Private.CoreLib.wasm": "sha256-F8T63QCIbMPXPQPqTcuyBAw+oVvZSrWjy88j7fiJQZ4=",
-      "GrumingInterface_2.0.wasm": "sha256-dSjM3X1tKqI7FFg2fCtWrjLW0immcL2aleYVDhAnECk="
+      "GrumingInterface_2.0.wasm": "sha256-dN1RbkoY1HZ+F5//otOfgsgat10Jw5KryVSJZ0vIVdA="
     },
     "pdb": {
-      "GrumingInterface_2.0.pdb": "sha256-Ko1WAZ2n4pD3FdxL858rEQeCIwy2fUmk4KNUcuvRk94="
+      "GrumingInterface_2.0.pdb": "sha256-6FOr7QZ7odaNZIvlaUWJXeqC9xMBUgAguc1fxVeb1s4="
     }
   },
   "cacheBootResources": true,

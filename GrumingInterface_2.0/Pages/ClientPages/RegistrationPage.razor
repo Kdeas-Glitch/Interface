@@ -24,26 +24,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // vk = State.User.Id;
+        vk = State.User.Id;
 
-        // fio = State.User.FirstName;
-
-        if (_js is null)
-            return;
-
-        await _js.InvokeVoidAsync("console.log", "[Blazor] Начинаю запрос профиля...");
-
-        try
-        {
-
-            var User = await _js.InvokeAsync<VkUserDto?>("getVkUserInfo");
-
-            await _js.InvokeVoidAsync("console.log", "[Blazor] Профиль загружен:", User);
-        }
-        catch (Exception ex)
-        {
-            await _js.InvokeVoidAsync("console.error", "[Blazor] Сбой:", ex.Message);
-        }
+        fio = State.User.FirstName;
 
     }
 

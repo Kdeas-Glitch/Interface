@@ -17,4 +17,9 @@ Welcome to your new app.
 @code {
     public string name = "";
 
+
+    protected override async Task OnInitializedAsync()
+    {
+        await State.InitializeAsync(JS);
+    }
 }
