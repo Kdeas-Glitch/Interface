@@ -1,4 +1,4 @@
-﻿using GrumingInterface_2_0.Models;
+﻿using GrumingInterface_2._0.Models;
 using Microsoft.JSInterop;
 
 namespace GrumingInterface_2._0

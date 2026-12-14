@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace GrumingInterface_2_0.Models;
+namespace GrumingInterface_2._0.Models;
 
 public class VkUserDto
 {
