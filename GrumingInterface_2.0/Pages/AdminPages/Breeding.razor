@@ -91,11 +91,12 @@
     private void SelectItem(Breed item)
     {
         SelectedIdBreed = SelectedIdBreed == item.IdBreed ? null : item.IdBreed;
+
         if (SelectedIdBreed != null){
             name = item.Name;
             MarkUp = item.Markup;
 
-            selectedType = types.FirstOrDefault(i => i.IdType == selectedType.IdType);
+            selectedType = types.FirstOrDefault(i => i.IdType == item.IdType);
 
             TimeUp = item.AddTime;
         }
@@ -134,8 +135,6 @@
         {
             types.Add(i);
         }
-
-        await JS.InvokeVoidAsync("console.log", types);
     }
 
     private async Task PostBreed()
