@@ -36,8 +36,6 @@
 
     private List<Breed> breeds = new();
 
-    private List<Breed> allbreeds = new();
-
     private Breed? selectedBreed = null;
 
     private List<TypeAnimal> types = new();
@@ -52,11 +50,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        allbreeds = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
 
-        breeds = allbreeds;
+        breeds = State.allbreeds;
 
-        var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
+        var t = State.alltypes;
 
         foreach (var i in t)
         {
@@ -73,7 +70,7 @@
 
         curP = l.FirstOrDefault(i => i.IdPet==State.curPetClient);
 
-        selectedBreed = allbreeds.FirstOrDefault(q => q.IdBreed == curP.IdBreed);
+        selectedBreed = State.allbreeds.FirstOrDefault(q => q.IdBreed == curP.IdBreed);
 
         selectedType = types.FirstOrDefault( i=>i.IdType== selectedBreed.IdType);
 
@@ -109,6 +106,7 @@
 
             if (r.IsSuccessStatusCode)
             {
+                State.UpdateClientPets();
                 NavManager.NavigateTo("Petes");
             }
             else
@@ -131,6 +129,7 @@
 
             if (r.IsSuccessStatusCode)
             {
+                State.UpdateClientPets();
                 NavManager.NavigateTo("Petes");
             }
             else
@@ -146,7 +145,7 @@
         if (item is null)
             return;
 
-        breeds = allbreeds.Where(i => i.IdType==selectedType.IdType).ToList();
+        breeds = State.allbreeds.Where(i => i.IdType==selectedType.IdType).ToList();
     }
 
     private async Task HandleInputFinished(string text)
@@ -154,7 +153,7 @@
 
         if (selectedType is null && !string.IsNullOrWhiteSpace(text))
         {
-            var s = allbreeds.FirstOrDefault(q => q.Name==text);
+            var s = State.allbreeds.FirstOrDefault(q => q.Name==text);
 
             if(s==null){
                 State.SetError("Такого животного нет в списке");
@@ -163,7 +162,7 @@
 
             else
             {
-                breeds = allbreeds.Where(i => i.IdType == selectedType.IdType).ToList();
+                breeds = State.allbreeds.Where(i => i.IdType == selectedType.IdType).ToList();
             }
         }
     }

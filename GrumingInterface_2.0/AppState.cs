@@ -17,6 +17,33 @@ namespace GrumingInterface_2._0
 
         public int curPetClient = -1;
 
+
+        public List<Breed> allbreeds = new();
+
+        public List<TypeAnimal> alltypes = new();
+
+        public List<ClientPet> allpets = new();
+
+        public async void GetAllList()
+        {
+            allbreeds = await client.GetFromJsonAsync<List<Breed>>($"api/Breed");
+
+            alltypes = await client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
+
+            allpets = await client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
+
+
+        }
+
+        public async void UpdateClientPets()
+        {
+            var l = await client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
+
+            allpets.Clear();
+
+            allpets = l.Where(q => q.IdClient == User.Clientid).ToList();
+        }
+
         public AppState()
         {
             client.BaseAddress = new Uri("https://324rwtk0-7073.euw.devtunnels.ms/");
@@ -57,6 +84,11 @@ namespace GrumingInterface_2._0
                     User.Clientid = ans.IdClient;
 
                     reg = true;
+
+                    if (User.Role == "User")
+                    {
+                        allpets = allpets.Where(q => q.IdClient == User.Clientid).ToList();
+                    }
                 }
             }
             catch (Exception ex)

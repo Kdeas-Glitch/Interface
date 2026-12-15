@@ -57,13 +57,7 @@
     {
         Items.Clear();
 
-        var l = await State.client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
-
-        foreach (var i in l)
-        {
-            if(i.IdClient == State.User.Clientid)
-                Items.Add(i);
-        }
+        Items = State.allpets;
     }
 
 
