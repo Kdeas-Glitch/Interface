@@ -23,7 +23,7 @@
 <ul class="item-list">
     @foreach (var pet in State.allpets)
     {
-        var isSelected = ClientP?.IdPet == pet.IdPet; // проверьте имя ID у ClientPet
+        var isSelected = ClientP?.IdPet == pet.IdPet;
         <li @key="pet.IdPet"
             class="item-card @(isSelected ? "selected border-primary" : "")"
             style="cursor: pointer;"
@@ -44,7 +44,7 @@
 </div>
 
 
-<button>Записаться</button>
+<button onclick=@CreateBooking>Записаться</button>
 
 @code {
     private string comm = "";
