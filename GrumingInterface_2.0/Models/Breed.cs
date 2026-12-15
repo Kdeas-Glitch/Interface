@@ -19,5 +19,9 @@ public partial class Breed
     /// </summary>
     public int AddTime { get; set; }
 
-    public int AnimalTypeId { get; set; }
+    public int IdType { get; set; }
+
+    public virtual ICollection<ClientPet> ClientPets { get; set; } = new List<ClientPet>();
+
+    public virtual TypeAnimal IdTypeNavigation { get; set; } = null!;
 }
