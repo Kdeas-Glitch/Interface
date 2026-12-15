@@ -2,9 +2,110 @@
 
 <h3>Запись на Процедуры</h3>
 
+<ul class="item-list">
+    @foreach (var item in State.allcomplex)
+    {
+        var isSelected = cp?.IdComp == item.IdComp;
+        <li @key="item.IdComp"
+            class="item-card @(isSelected ? "selected border-primary" : "")"
+            style="cursor: pointer;"
+            @onclick="() => SelectComplex(item)">
+            <strong>@item.Name</strong>
+
+            @foreach (var service in item.IdServices)
+            {
+                <p class="mb-0">@service.Name</p>
+            }
+        </li>
+    }
+</ul>
+
+<ul class="item-list">
+    @foreach (var pet in State.allpets)
+    {
+        var isSelected = ClientP?.IdClientPet == pet.IdClientPet; // проверьте имя ID у ClientPet
+        <li @key="pet.IdClientPet"
+            class="item-card @(isSelected ? "selected border-primary" : "")"
+            style="cursor: pointer;"
+            @onclick="() => SelectPet(pet)">
+            <strong>@pet.Name</strong>
+        </li>
+    }
+</ul>
 
 
+
+<div class="mb-3">
+    <label class="form-label">Комментарий</label>
+    <input type="text"
+           class="form-control"
+           placeholder="Пожелания или комментарий..."
+           @bind="comm" />
+</div>
+
+
+<button>Записаться</button>
 
 @code {
+    private string comm = "";
 
+    private Complex? cp = null;
+
+    private ClientPet? ClientP = null;
+
+    private bool isSubmitting;
+
+    private void SelectComplex(Complex complex)
+    {
+        cp = complex;
+    }
+
+    private void SelectPet(ClientPet pet)
+    {
+        ClientP = pet;
+    }
+
+    private async Task CreateBooking()
+    {
+        if (cp is null || ClientP is null)
+        {
+            State.SetError("Выберите комплекс и питомца");
+            return;
+        }
+
+        isSubmitting = true;
+
+        try
+        {
+            var request = new
+            {
+                ComplexId = cp.IdComp,
+                ClientPetId = ClientP.IdPet,
+                Comment = comm.Trim()
+            };
+
+            var r = await State.client.PostAsJsonAsync(
+                "api/Order",
+                new
+                {
+                    ComplexId = cp.IdComp,
+                    ClientPetId = ClientP.IdPet,
+                    Comment = comm.Trim()
+                }
+            );
+
+            if (r.IsSuccessStatusCode)
+            {
+                NavManager.NavigateTo("MainClient");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            State.SetError($"Ошибка при записи попробуйте, позже");
+        }
+        isSubmitting = false;
+        NavManager.NavigateTo("MainClient");
+
+    }
 }
