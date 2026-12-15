@@ -23,7 +23,7 @@
 
 
 
-<button name="b1">@type</button>
+<button onclick=@Save>@type</button>
 
 
 @code {
@@ -88,7 +88,8 @@
             {
                 Name = curP.Name,
                 Type = selectedBreed.IdType,
-                idBreed = selectedBreed.IdBreed
+                idBreed = selectedBreed.IdBreed,
+                idclient = State.User.Clientid
             }
         );
 
