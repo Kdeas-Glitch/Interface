@@ -56,9 +56,6 @@ namespace GrumingInterface_2._0
 
                     User.Clientid = ans.IdClient;
 
-
-                    await js.InvokeVoidAsync("console.log", "Роль: ");
-
                     reg = true;
                 }
             }
