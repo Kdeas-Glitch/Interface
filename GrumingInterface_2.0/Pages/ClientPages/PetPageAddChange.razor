@@ -52,6 +52,7 @@
     protected override async Task OnInitializedAsync()
     {
         allbreeds = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
+
         breeds = allbreeds;
 
         var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
