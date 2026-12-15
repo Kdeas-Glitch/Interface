@@ -5,12 +5,19 @@
 <input type="text"
        @bind="cp.Name" />
 
-@foreach (var i in cp.IdServices)
-{
-    <p>@i.Name </p>
-    <button @onclick="() => RemoveService(i)">Удалить</button>
-    <br />
-}
+<ul class="list-group mb-3">
+    @foreach (var service in cp.IdServices.ToList())
+    {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>@service.Name (@service.Price ₽)</span>
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    @onclick="() => RemoveService(service)">
+                Удалить
+            </button>
+        </li>
+    }
+</ul>
 
 
 <div class="position-relative d-inline-block">
