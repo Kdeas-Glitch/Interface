@@ -46,6 +46,13 @@
         allbreeds = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
         breeds = allbreeds;
 
+        var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
+
+        foreach (var i in t)
+        {
+            types.Add(i);
+        }
+
         if (State.curPetClient == -1)
         {
             type = "Добавить";
@@ -63,12 +70,6 @@
             return;
         }
 
-        var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
-
-        foreach (var i in t)
-        {
-            types.Add(i);
-        }
     }
 
     private void Save()
