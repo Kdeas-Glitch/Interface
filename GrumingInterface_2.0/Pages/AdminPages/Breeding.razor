@@ -134,6 +134,8 @@
         {
             types.Add(i);
         }
+
+        await JS.InvokeVoidAsync("console.log", types);
     }
 
     private async Task PostBreed()
