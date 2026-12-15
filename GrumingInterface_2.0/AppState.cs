@@ -29,7 +29,7 @@ namespace GrumingInterface_2._0
         public List<Service> allservice = new();
 
 
-        public async void GetAllList(IJSRuntime js)
+        public async Task GetAllList(IJSRuntime js)
         {
             allbreeds = await client.GetFromJsonAsync<List<Breed>>($"api/Breed");
 

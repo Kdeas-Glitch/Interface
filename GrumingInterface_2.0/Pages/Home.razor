@@ -14,7 +14,7 @@
     protected override async Task OnInitializedAsync()
     {
         await State.InitializeAsync(JS);
-        State.GetAllList(JS);
+        await State.GetAllList(JS);
 
         if (State.reg)
         {
