@@ -7,6 +7,14 @@
        type="text"
        @bind="curP.Name"/>
 
+<AutocompleteInput TItem="TypeAnimal"
+                   Items="@types"
+                   NameSelector="@(b => b.Name)"
+                   @bind-SelectedItem="selectedType"
+                   OnItemSelected="HandleTypeSelected"
+                   OnInputFinished="HandleInputFinished"
+                   Placeholder="Введите название животного..." />
+
 <AutocompleteInput TItem="Breed"
                  Items="@breeds"
                  NameSelector="@(b => b.Name)"
@@ -15,24 +23,32 @@
 
 
 
+<button name="b1">@type</button>
 
 
 @code {
-    private ClientPet? curP = new();
+    private string type = "Изменить";
+
+    private ClientPet curP = new();
 
     private List<Breed> breeds = new();
 
+    private List<Breed> allbreeds = new();
+
     private Breed? selectedBreed = null;
 
+    private List<TypeAnimal> types = new();
 
+    private TypeAnimal? selectedType = null;
 
     protected override async Task OnInitializedAsync()
     {
-        breeds = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
+        allbreeds = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
+        breeds = allbreeds;
 
-        await JS.InvokeVoidAsync("console.log", "Породы: ", breeds);
         if (State.curPetClient == -1)
         {
+            type = "Добавить";
             return;
         }
 
@@ -42,11 +58,54 @@
 
         if (curP == null)
         {
+            State.SetError("Ошибка выберите заново");
             NavManager.NavigateTo("Petes");
             return;
         }
 
+        var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
 
+        foreach (var i in t)
+        {
+            types.Add(i);
+        }
     }
 
+    private void Save()
+    {
+        if (curP.Name == "")
+            State.SetError("Имя обязательно");
+
+        if (selectedBreed == null)
+            State.SetError("Порода обязательна");
+
+
+
+        NavManager.NavigateTo("Petes");
+    }
+
+
+    private async Task HandleTypeSelected(TypeAnimal? item)
+    {
+        if (item is null)
+            return;
+
+        breeds = allbreeds.Where(i => i.IdType==selectedType.IdType).ToList();
+    }
+
+    private async Task HandleInputFinished(string text)
+    {
+
+        if (selectedType is null && !string.IsNullOrWhiteSpace(text))
+        {
+            var s = allbreeds.FirstOrDefault(q => q.Name==text);
+
+            if(s==null)
+                State.SetError("Такого животного нет в списке");
+            else
+            {
+                breeds = allbreeds.Where(i => i.IdType == selectedType.IdType).ToList();
+            }
+        }
+    }
 }

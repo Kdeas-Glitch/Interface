@@ -7,7 +7,8 @@
            value="@searchText"
            @oninput="OnInputChanged"
            @onfocus="OnFocus"
-           @onblur="OnBlurDelayed" />
+           @onblur="OnBlurDelayed"
+           @onkeydown="OnKeyDown" />
 
     @if (isOpen && filteredItems.Count > 0)
     {
@@ -39,10 +40,17 @@
     public EventCallback<TItem?> SelectedItemChanged { get; set; }
 
     [Parameter]
+    public EventCallback<TItem?> OnItemSelected { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnInputFinished { get; set; }
+
+    [Parameter]
     public string Placeholder { get; set; } = "Начните ввод...";
 
     private string searchText = string.Empty;
     private bool isOpen;
+    private bool finishedNotified;
     private List<TItem> filteredItems = new();
 
     protected override void OnParametersSet()
@@ -67,11 +75,22 @@
     {
         await Task.Delay(150);
         isOpen = false;
+        await NotifyInputFinished();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            isOpen = false;
+            await NotifyInputFinished();
+        }
     }
 
     private async Task OnInputChanged(ChangeEventArgs e)
     {
         searchText = e.Value?.ToString() ?? string.Empty;
+        finishedNotified = false;
         FilterItems(searchText);
         isOpen = true;
 
@@ -104,6 +123,19 @@
         SelectedItem = item;
         searchText = NameSelector(item) ?? string.Empty;
         isOpen = false;
+        finishedNotified = true;
+
         await SelectedItemChanged.InvokeAsync(item);
+        await OnItemSelected.InvokeAsync(item);
+        await OnInputFinished.InvokeAsync(searchText);
+    }
+
+    private async Task NotifyInputFinished()
+    {
+        if (!finishedNotified)
+        {
+            finishedNotified = true;
+            await OnInputFinished.InvokeAsync(searchText);
+        }
     }
 }
