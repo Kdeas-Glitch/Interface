@@ -89,7 +89,7 @@
         AllItems.Clear();
 
         var l = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
-        await JS.InvokeVoidAsync("console.log", l);
+
         foreach (var i in l)
         {
             AllItems.Add(i);
