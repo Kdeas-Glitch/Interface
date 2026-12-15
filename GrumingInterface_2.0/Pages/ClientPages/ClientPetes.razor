@@ -18,6 +18,8 @@
 
             <strong>@item.Name</strong>
 
+            <button @onclick="() => Change(item)">Изменить</button>
+
         </li>
     }
 
@@ -67,6 +69,13 @@
 
     private void AddChange()
     {
+        NavManager.NavigateTo("PetsChange");
+    }
+
+    private void Change(ClientPet cp)
+    {
+        State.curPetClient = cp.IdPet;
+
         NavManager.NavigateTo("PetsChange");
     }
 

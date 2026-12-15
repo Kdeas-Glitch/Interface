@@ -92,6 +92,7 @@
 
         if (change)
         {
+            State.curPetClient = -1;
             var r = await State.client.PatchAsJsonAsync(
                 $"api/Pets{curP.IdPet}",
                 new
