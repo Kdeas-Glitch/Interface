@@ -8,7 +8,7 @@
 @foreach (var i in cp.IdServices)
 {
     <p>@i.Name </p>
-    <button onclick=@RemoveService>Удалить</button>
+    <button @onclick="() => RemoveService(service)">Удалить</button>
     <br />
 }
 
