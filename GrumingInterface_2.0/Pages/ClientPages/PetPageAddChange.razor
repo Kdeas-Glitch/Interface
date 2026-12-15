@@ -29,7 +29,7 @@
     protected override async Task OnInitializedAsync()
     {
         breeds = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
-
+        await JS.InvokeVoidAsync("console.log", "Породы: ", breeds);
         if (State.curPetClient == -1)
         {
             return;
