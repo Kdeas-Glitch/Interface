@@ -24,10 +24,13 @@
 
 
 <button onclick=@Save>@type</button>
+<button onclick=@Back>Назад</button>
 
 
 @code {
     private string type = "Изменить";
+
+    bool change = false;
 
     private ClientPet curP = new();
 
@@ -40,6 +43,11 @@
     private List<TypeAnimal> types = new();
 
     private TypeAnimal? selectedType = null;
+
+    private void Back()
+    {
+        NavManager.NavigateTo("Petes");
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -58,7 +66,7 @@
             type = "Добавить";
             return;
         }
-
+        change = true;
         var l = await State.client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
 
         curP = l.FirstOrDefault(i => i.IdPet==State.curPetClient);
@@ -81,25 +89,47 @@
             State.SetError("Порода обязательна");
 
 
-
-        var r = await State.client.PostAsJsonAsync(
-            "api/Pets",
-            new
-            {
-                Name = curP.Name,
-                Type = selectedBreed.IdType,
-                idBreed = selectedBreed.IdBreed,
-                idclient = State.User.Clientid
-            }
-        );
-
-        if (r.IsSuccessStatusCode)
+        if (change)
         {
-            NavManager.NavigateTo("Petes");
+            var r = await State.client.PatchAsJsonAsync(
+                $"api/Pets{curP.IdPet}",
+                new
+                {
+                    Name = curP.Name,
+                    idBreed = selectedBreed.IdBreed
+                }
+            );
+
+            if (r.IsSuccessStatusCode)
+            {
+                NavManager.NavigateTo("Petes");
+            }
+            else
+            {
+                State.SetError("Ошибка, попробуйте позже");
+            }
         }
         else
         {
-            State.SetError("Ошибка, попробуйте позже");
+            var r = await State.client.PostAsJsonAsync(
+                "api/Pets",
+                new
+                {
+                    Name = curP.Name,
+                    Type = selectedBreed.IdType,
+                    idBreed = selectedBreed.IdBreed,
+                    idclient = State.User.Clientid
+                }
+            );
+
+            if (r.IsSuccessStatusCode)
+            {
+                NavManager.NavigateTo("Petes");
+            }
+            else
+            {
+                State.SetError("Ошибка, попробуйте позже");
+            }
         }
     }
 
