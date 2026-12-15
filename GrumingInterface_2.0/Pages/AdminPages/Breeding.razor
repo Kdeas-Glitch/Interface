@@ -39,11 +39,11 @@
        @bind="TimeUp"
        @bind:event="oninput" />
 
-@* <AutocompleteInput TItem="TypeAnimal"
+<AutocompleteInput TItem="TypeAnimal"
                    Items="@types"
                    NameSelector="@(b => b.Name)"
                    @bind-SelectedItem="selectedType"
-                   Placeholder="Введите название животного..." /> *@
+                   Placeholder="Введите название животного..." />
 
 
 
@@ -120,22 +120,22 @@
 
         AllItems.Clear();
 
-        var l = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
+        // var l = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
 
-        foreach (var i in l)
-        {
-            AllItems.Add(i);
-        }
-        Items = AllItems;
-
-        // var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
-
-        // foreach(var i in t)
+        // foreach (var i in l)
         // {
-        //     types.Add(i);
+        //     AllItems.Add(i);
         // }
+        // Items = AllItems;
 
-        // await JS.InvokeVoidAsync("console.log", types);
+        var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
+
+        foreach(var i in t)
+        {
+            types.Add(i);
+        }
+
+        await JS.InvokeVoidAsync("console.log", types);
     }
 
     private async Task PostBreed()
