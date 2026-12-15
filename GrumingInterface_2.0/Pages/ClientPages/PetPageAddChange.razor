@@ -72,7 +72,7 @@
 
     }
 
-    private void Save()
+    private async Task Save()
     {
         if (curP.Name == "")
             State.SetError("Имя обязательно");
@@ -82,7 +82,24 @@
 
 
 
-        NavManager.NavigateTo("Petes");
+        var r = await State.client.PostAsJsonAsync(
+            "api/Pets",
+            new
+            {
+                Name = curP.Name,
+                Type = selectedBreed.IdType,
+                idBreed = selectedBreed.IdBreed
+            }
+        );
+
+        if (r.IsSuccessStatusCode)
+        {
+            NavManager.NavigateTo("Petes");
+        }
+        else
+        {
+            State.SetError("Ошибка, попробуйте позже");
+        }
     }
 
 
@@ -101,8 +118,11 @@
         {
             var s = allbreeds.FirstOrDefault(q => q.Name==text);
 
-            if(s==null)
+            if(s==null){
                 State.SetError("Такого животного нет в списке");
+                selectedType = null;
+            }
+
             else
             {
                 breeds = allbreeds.Where(i => i.IdType == selectedType.IdType).ToList();
