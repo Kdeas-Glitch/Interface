@@ -26,6 +26,8 @@ namespace GrumingInterface_2._0
 
         public List<Complex> allcomplex = new();
 
+        public List<Service> allservice = new();
+
 
         public async void GetAllList(IJSRuntime js)
         {
@@ -36,6 +38,8 @@ namespace GrumingInterface_2._0
             allpets = await client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
 
             allcomplex = await client.GetFromJsonAsync<List<Complex>>($"api/Service/complex");
+
+            allservice = await client.GetFromJsonAsync<List<Service>>($"api/Service");
 
             await js.InvokeVoidAsync("console.log", allcomplex);
         }

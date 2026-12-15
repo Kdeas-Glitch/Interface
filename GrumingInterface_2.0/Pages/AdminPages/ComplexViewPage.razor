@@ -1,0 +1,49 @@
+﻿@page "/ComplexView"
+
+<h3>Просмотр комплекса услуг</h3>
+
+<ul class="item-list">
+
+    @foreach (var item in list)
+    {
+
+        <li @key="item.Name"
+            class="item-card">
+
+            <strong>@item.Name</strong>
+
+            @foreach (var i in item.IdServices)
+            {
+                <p>@i.Name </p>
+            }
+
+            <button @onclick="() => Change(item)">Изменить</button>
+
+        </li>
+    }
+
+
+</ul>
+
+
+<button>Добавить</button>
+
+
+@code {
+    private List<Complex> list=new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        list = State.allcomplex;
+    }
+
+    private void Change(Complex cp)
+    {
+
+    }
+
+    private void AddComplex()
+    {
+        NavManager.NavigateTo("ComplexAdd");
+    }
+}

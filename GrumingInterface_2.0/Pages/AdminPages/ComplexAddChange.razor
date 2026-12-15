@@ -1,0 +1,86 @@
+﻿@page "/ComplexAdd"
+
+<h3>Комплексы услуг</h3>
+
+<input type="text"
+       @bind="cp.Name" />
+
+@foreach (var i in cp.IdServices)
+{
+    <p>@i.Name </p>
+    <button>Удалить</button><br/>
+}
+
+
+<div class="position-relative d-inline-block">
+    <button type="button"
+            class="btn btn-primary"
+            @onclick="ToggleMenu">
+        Добавить Услугу
+    </button>
+
+    @if (isMenuOpen)
+    {
+        <div class="dropdown-menu show position-absolute mt-1 shadow-sm"
+             style="min-width: 260px; max-height: 240px; overflow-y: auto; z-index: 1000;">
+            @if (availableServices.Count == 0)
+            {
+                <span class="dropdown-item-text text-muted">Нет доступных услуг</span>
+            }
+            else
+            {
+                @foreach (var service in availableServices)
+                {
+                    <button type="button"
+                            class="dropdown-item d-flex justify-content-between align-items-center"
+                            @onclick="() => AddService(service)">
+                        <span>@service.Name</span>
+                        <small class="text-muted ms-2">@service.Price ₽</small>
+                    </button>
+                }
+            }
+        </div>
+    }
+</div>
+
+
+@code {
+    private Complex cp = new();
+    private List<Service> allServices = new();
+    private bool isMenuOpen;
+
+    // Все услуги, которых ещё нет в cp.IdServices
+    private List<Service> availableServices => allServices
+        .Where(s => !cp.IdServices.Any(existing => existing.IdService == s.IdService))
+        .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        allServices = State.allservice;
+    }
+
+    private void ToggleMenu()
+    {
+        isMenuOpen = !isMenuOpen;
+    }
+
+    private void AddService(Service service)
+    {
+        if (!cp.IdServices.Any(existing => existing.IdService == service.IdService))
+        {
+            cp.IdServices.Add(service);
+        }
+
+        // Закрываем меню после выбора (или уберите строку, если хотите добавлять несколько подряд)
+        isMenuOpen = false;
+    }
+
+    private void RemoveService(Service service)
+    {
+        var itemToRemove = cp.IdServices.FirstOrDefault(x => x.IdService == service.IdService);
+        if (itemToRemove is not null)
+        {
+            cp.IdServices.Remove(itemToRemove);
+        }
+    }
+}
