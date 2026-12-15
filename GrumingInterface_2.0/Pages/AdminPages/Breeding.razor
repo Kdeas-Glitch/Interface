@@ -120,13 +120,13 @@
 
         AllItems.Clear();
 
-        // var l = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
+        var l = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
 
-        // foreach (var i in l)
-        // {
-        //     AllItems.Add(i);
-        // }
-        // Items = AllItems;
+        foreach (var i in l)
+        {
+            AllItems.Add(i);
+        }
+        Items = AllItems;
 
         var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
 
