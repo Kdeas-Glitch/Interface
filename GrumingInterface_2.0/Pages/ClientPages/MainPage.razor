@@ -1,15 +1,29 @@
 ﻿@page "/MainClient"
-@inject AppState State
 
 
 <h3>Главная страница</h3>
 
-    <button>Мои питомцы</button>
+<button onclick=@PetsPage>Мои питомцы</button>
 
-    <button>Записаться на процедуры</button>
+<button onclick=@ServicePage>Записаться на процедуры</button>
 
-    <button>Текущая запись</button>
+<button onclick=@ServicePage>Текущая запись</button>
 
 @code {
+
+    private void PetsPage()
+    {
+        NavManager.NavigateTo("Petes");
+    }
+
+    private void ServicePage()
+    {
+        NavManager.NavigateTo("Petes");
+    }
+
+    private void CurPage()
+    {
+        NavManager.NavigateTo("Petes");
+    }
 
 }

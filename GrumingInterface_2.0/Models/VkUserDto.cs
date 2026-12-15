@@ -16,5 +16,7 @@ public class VkUserDto
     public string Role = "User";
 
 
+    public int Clientid { get; set; } = 0;
+
 }
 

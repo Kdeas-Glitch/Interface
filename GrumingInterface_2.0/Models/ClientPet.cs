@@ -9,8 +9,6 @@ public partial class ClientPet
 
     public int IdClient { get; set; }
 
-    public int IdType { get; set; }
-
     public int IdBreed { get; set; }
 
     public string Name { get; set; } = null!;

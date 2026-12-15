@@ -1,0 +1,109 @@
+﻿@typeparam TItem
+
+<div class="position-relative">
+    <input type="text"
+           class="form-control"
+           placeholder="@Placeholder"
+           value="@searchText"
+           @oninput="OnInputChanged"
+           @onfocus="OnFocus"
+           @onblur="OnBlurDelayed" />
+
+    @if (isOpen && filteredItems.Count > 0)
+    {
+        <ul class="list-group position-absolute w-100 mt-1 shadow-sm" style="z-index: 1000; max-height: 220px; overflow-y: auto;">
+            @foreach (var item in filteredItems)
+            {
+                var displayName = NameSelector(item) ?? string.Empty;
+                <li class="list-group-item list-group-item-action"
+                    style="cursor: pointer;"
+                    @onmousedown="() => SelectItem(item)">
+                    @displayName
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
+
+    [Parameter, EditorRequired]
+    public Func<TItem, string?> NameSelector { get; set; } = _ => string.Empty;
+
+    [Parameter]
+    public TItem? SelectedItem { get; set; }
+
+    [Parameter]
+    public EventCallback<TItem?> SelectedItemChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Начните ввод...";
+
+    private string searchText = string.Empty;
+    private bool isOpen;
+    private List<TItem> filteredItems = new();
+
+    protected override void OnParametersSet()
+    {
+        if (SelectedItem is not null)
+        {
+            var selectedName = NameSelector(SelectedItem) ?? string.Empty;
+            if (!string.Equals(searchText, selectedName, StringComparison.Ordinal))
+            {
+                searchText = selectedName;
+            }
+        }
+    }
+
+    private void OnFocus()
+    {
+        FilterItems(searchText);
+        isOpen = true;
+    }
+
+    private async Task OnBlurDelayed()
+    {
+        await Task.Delay(150);
+        isOpen = false;
+    }
+
+    private async Task OnInputChanged(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? string.Empty;
+        FilterItems(searchText);
+        isOpen = true;
+
+        if (SelectedItem is not null && !string.Equals(searchText, NameSelector(SelectedItem), StringComparison.Ordinal))
+        {
+            SelectedItem = default;
+            await SelectedItemChanged.InvokeAsync(default);
+        }
+    }
+
+    private void FilterItems(string query)
+    {
+        var trimmed = query.Trim();
+
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            filteredItems = Items.Take(15).ToList();
+            return;
+        }
+
+        filteredItems = Items
+            .Where(x => (NameSelector(x) ?? string.Empty)
+                .Contains(trimmed, StringComparison.OrdinalIgnoreCase))
+            .Take(15)
+            .ToList();
+    }
+
+    private async Task SelectItem(TItem item)
+    {
+        SelectedItem = item;
+        searchText = NameSelector(item) ?? string.Empty;
+        isOpen = false;
+        await SelectedItemChanged.InvokeAsync(item);
+    }
+}

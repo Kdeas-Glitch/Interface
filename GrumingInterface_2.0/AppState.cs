@@ -15,6 +15,8 @@ namespace GrumingInterface_2._0
 
         public HttpClient client = new();
 
+        public int curPetClient = -1;
+
         public AppState()
         {
             client.BaseAddress = new Uri("https://324rwtk0-7073.euw.devtunnels.ms/");
@@ -48,9 +50,14 @@ namespace GrumingInterface_2._0
                     reg = false;
                 else
                 {
-                    var ans = r.Content.ReadAsStringAsync().Result; //проверить на админа
+                    var ans = await r.Content.ReadFromJsonAsync<AuthR>(); //проверить на админа
 
-                    await js.InvokeVoidAsync("console.log", "Роль: ", ans);
+                    User.Role = ans.Role;
+
+                    User.Clientid = ans.IdClient;
+
+
+                    await js.InvokeVoidAsync("console.log", "Роль: ");
 
                     reg = true;
                 }
@@ -65,6 +72,12 @@ namespace GrumingInterface_2._0
 
 
         public string? LastError { get; private set; }
+
+        public class AuthR
+        {
+            public string? Role { get; set; }
+            public int IdClient { get; set; }
+        }
 
         public void SetError(string? message)
         {

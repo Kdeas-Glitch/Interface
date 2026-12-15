@@ -1,0 +1,51 @@
+﻿@page "/PetsChange"
+
+<h3>Питомец</h3>
+
+
+<input id="Filter"
+       type="text"
+       @bind="curP.Name"/>
+
+<AutocompleteInput TItem="Breed"
+                 Items="@breeds"
+                 NameSelector="@(b => b.Name)"
+                 @bind-SelectedItem="selectedBreed"
+                 Placeholder="Введите название породы..." />
+
+
+
+
+
+@code {
+    private ClientPet? curP = new();
+
+    private List<Breed> breeds = new();
+
+    private Breed? selectedBreed = null;
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        breeds = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
+
+        if (State.curPetClient == -1)
+        {
+            return;
+        }
+
+        var l = await State.client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
+
+        curP = l.FirstOrDefault(i => i.IdPet==State.curPetClient);
+
+        if (curP == null)
+        {
+            NavManager.NavigateTo("Petes");
+            return;
+        }
+
+
+    }
+
+}

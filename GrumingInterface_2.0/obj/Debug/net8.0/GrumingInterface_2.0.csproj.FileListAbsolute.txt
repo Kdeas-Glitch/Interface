@@ -1679,6 +1679,6 @@ C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\ne
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\084lpjnd5h-{0}-t5oej9x4ms-t5oej9x4ms.gz
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ixbgry5crh-{0}-gq96b4vsgm-gq96b4vsgm.gz
 C:\Users\st310-04\Desktop\Демин\Interface\GrumingInterface_2.0\obj\Debug\net8.0\compressed\mhkmyf2g8e-{0}-4wi7b9u2uk-4wi7b9u2uk.gz
-C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\084lpjnd5h-m7q0hh7zmp.gz
-C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ixbgry5crh-3iegoe77gq.gz
-C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\mhkmyf2g8e-ersdq8fo3a.gz
+C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\084lpjnd5h-47h3fg4m0b.gz
+C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\ixbgry5crh-dtblqltpw1.gz
+C:\Users\HardShop\Desktop\Projects\kurs\GrumingInterface_2.0\GrumingInterface_2.0\obj\Debug\net8.0\compressed\mhkmyf2g8e-989n8ncw1v.gz

@@ -52,8 +52,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGFnZXNcTWFpblBhZ2UucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/ClientPages/PetPageAddChange.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGFnZXNcUGV0UGFnZUFkZENoYW5nZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/ClientPages/RegistrationPage.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xpZW50UGFnZXNcUmVnaXN0cmF0aW9uUGFnZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/Components/AutocompleteInput.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tcG9uZW50c1xBdXRvY29tcGxldGVJbnB1dC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/HardShop/Desktop/Projects/kurs/GrumingInterface_2.0/GrumingInterface_2.0/Pages/Counter.razor]
