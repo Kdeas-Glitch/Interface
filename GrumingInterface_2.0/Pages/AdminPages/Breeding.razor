@@ -111,10 +111,13 @@
     protected override async Task OnInitializedAsync()
     {
         await GetList();
+
     }
 
     private async Task GetList()
     {
+        types.Clear();
+
         AllItems.Clear();
 
         var l = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
@@ -124,6 +127,13 @@
             AllItems.Add(i);
         }
         Items = AllItems;
+
+        var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
+
+        foreach(var i in t)
+        {
+            types.Add(i);
+        }
     }
 
     private async Task PostBreed()
