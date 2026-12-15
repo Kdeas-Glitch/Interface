@@ -4,7 +4,7 @@ public class Complex
 {
     public int IdComp { get; set; }
 
-    public int Name { get; set; }
+    public string Name { get; set; }
 
     public virtual ICollection<Service> IdServices { get; set; } = new List<Service>();
 }

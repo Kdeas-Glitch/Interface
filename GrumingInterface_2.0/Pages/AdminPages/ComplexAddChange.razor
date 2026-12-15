@@ -42,7 +42,8 @@
                             class="dropdown-item d-flex justify-content-between align-items-center"
                             @onclick="() => AddService(service)">
                         <span>@service.Name</span>
-                        <small class="text-muted ms-2">@service.Price ₽</small>
+                        <small class="text-muted ms-2">@service.Time мин</small>
+                        <small class="text-muted ms-2">@service.Price руб</small>
                     </button>
                 }
             }
@@ -51,12 +52,13 @@
 </div>
 
 
+<button >Сохранить</button>
+
 @code {
     private Complex cp = new();
     private List<Service> allServices = new();
     private bool isMenuOpen;
 
-    // Все услуги, которых ещё нет в cp.IdServices
     private List<Service> availableServices => allServices
         .Where(s => !cp.IdServices.Any(existing => existing.IdService == s.IdService))
         .ToList();
@@ -64,6 +66,28 @@
     protected override async Task OnInitializedAsync()
     {
         allServices = State.allservice;
+    }
+
+    private void Save()
+    {
+        if (cp.IdServices.Count == 0){
+            State.SetError("количество услуг должно быть не меньше 1");
+            return;
+        }
+        if(string.IsNullOrEmpty(cp.Name)) 
+        {
+            State.SetError("Пустое имя");
+            return;
+        }
+
+        var r = State.client.PostAsJsonAsync(
+            "api/Service/complex",
+            new
+            {
+                name = cp.Name,
+                list = cp.IdServices
+            }
+        );
     }
 
     private void ToggleMenu()
@@ -78,7 +102,6 @@
             cp.IdServices.Add(service);
         }
 
-        // Закрываем меню после выбора (или уберите строку, если хотите добавлять несколько подряд)
         isMenuOpen = false;
     }
 
