@@ -72,6 +72,10 @@
 
         curP = l.FirstOrDefault(i => i.IdPet==State.curPetClient);
 
+        selectedBreed = allbreeds.FirstOrDefault(q => q.IdBreed == curP.IdBreed);
+
+        selectedType = types.FirstOrDefault( i=>i.IdType== selectedBreed.IdType);
+
         if (curP == null)
         {
             State.SetError("Ошибка выберите заново");
