@@ -68,7 +68,7 @@
         allServices = State.allservice;
     }
 
-    private void Save()
+    private async Task Save()
     {
         if (cp.IdServices.Count == 0){
             State.SetError("количество услуг должно быть не меньше 1");
@@ -80,7 +80,7 @@
             return;
         }
 
-        var r = State.client.PostAsJsonAsync(
+        var r = await State.client.PostAsJsonAsync(
             "api/Service/complex",
             new
             {
@@ -88,6 +88,11 @@
                 list = cp.IdServices
             }
         );
+
+        if (r.IsSuccessStatusCode)
+        {
+            NavManager.NavigateTo("/ComplexView");
+        }
     }
 
     private void ToggleMenu()
