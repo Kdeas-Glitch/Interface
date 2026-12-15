@@ -18,4 +18,6 @@ public partial class Breed
     /// Доп время
     /// </summary>
     public int AddTime { get; set; }
+
+    public int AnimalTypeId { get; set; }
 }

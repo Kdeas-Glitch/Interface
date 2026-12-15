@@ -1,5 +1,4 @@
 ﻿@page "/Breeding"
-@inject AppState State
 
 <PageTitle>Породы животных</PageTitle>
 
@@ -36,9 +35,17 @@
 <input type="number"
        @bind="MarkUp"
        @bind:event="oninput" />
-<input type="text"
+<input type="number"
        @bind="TimeUp"
        @bind:event="oninput" />
+
+<AutocompleteInput TItem="TypeAnimal"
+                   Items="@types"
+                   NameSelector="@(b => b.Name)"
+                   @bind-SelectedItem="selectedType"
+                   Placeholder="Введите название животного..." />
+
+
 
 <button @onclick="PostBreed">Сохранить</button>
 <button @onclick="DeleteBreed">Удалить</button>
@@ -49,10 +56,17 @@
 @code {
 
     private List<Breed> Items = new();
+
     private List<Breed> AllItems = new();
 
+    private List<TypeAnimal> types = new();
+
+    private TypeAnimal? selectedType = null;
+
     private string name = "";
+
     private string fil = "";
+
     private int MarkUp = 0;
     private int TimeUp = 0;
 
@@ -81,7 +95,7 @@
             name = item.Name;
             MarkUp = item.Markup;
 
-
+            selectedType = types.FirstOrDefault(i => i.IdType == selectedType.IdType);
 
             TimeUp = item.AddTime;
         }
@@ -89,6 +103,7 @@
             name = "";
             MarkUp = 0;
             TimeUp = 0;
+            selectedType = null;
         }
     }
 
@@ -123,7 +138,8 @@
                     {
                         Name = this.name,
                         AddTime = this.TimeUp,
-                        MarkUp = this.MarkUp
+                        MarkUp = this.MarkUp,
+                        idType = this.selectedType.IdType
                     }
                 );
 
