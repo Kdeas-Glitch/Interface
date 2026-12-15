@@ -24,7 +24,10 @@ namespace GrumingInterface_2._0
 
         public List<ClientPet> allpets = new();
 
-        public async void GetAllList()
+        public List<Complex> allcomplex = new();
+
+
+        public async void GetAllList(IJSRuntime js)
         {
             allbreeds = await client.GetFromJsonAsync<List<Breed>>($"api/Breed");
 
@@ -32,7 +35,9 @@ namespace GrumingInterface_2._0
 
             allpets = await client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
 
+            allcomplex = await client.GetFromJsonAsync<List<Complex>>($"api/Service/complex");
 
+            await js.InvokeVoidAsync("console.log", allcomplex);
         }
 
         public async void UpdateClientPets()
@@ -47,8 +52,6 @@ namespace GrumingInterface_2._0
         public AppState()
         {
             client.BaseAddress = new Uri("https://324rwtk0-7073.euw.devtunnels.ms/");
-
-            GetAllList();
         }
 
         public async Task InitializeAsync(IJSRuntime js)
@@ -56,7 +59,7 @@ namespace GrumingInterface_2._0
             if (js is null)
                 return;
 
-            await js.InvokeVoidAsync("console.log", "[Blazor] Начинаю запрос профиля...");
+            await js.InvokeVoidAsync("console.log", "запрос профиля");
 
             if (_initialized)
                 return;
@@ -95,7 +98,7 @@ namespace GrumingInterface_2._0
             }
             catch (Exception ex)
             {
-                await js.InvokeVoidAsync("console.error", "[Blazor] Сбой:", ex.Message);
+                await js.InvokeVoidAsync("console.error", "Сбой:", ex.Message);
             }
         }
 

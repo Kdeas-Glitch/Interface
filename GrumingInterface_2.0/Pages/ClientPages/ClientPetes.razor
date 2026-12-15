@@ -27,6 +27,7 @@
 </ul>
 
 <button onclick=@AddChange>Добавить</button>
+<button onclick=@Back>Назад</button>
 
 
 
@@ -46,6 +47,11 @@
     private void SelectItem(ClientPet item)
     {
         SelectedName = SelectedName == item.Name ? null : item.Name;
+    }
+
+    private void Back()
+    {
+        NavManager.NavigateTo("MainClient");
     }
 
     protected override async Task OnInitializedAsync()

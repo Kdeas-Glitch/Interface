@@ -65,10 +65,10 @@
             type = "Добавить";
             return;
         }
-        change = true;
-        var l = await State.client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
 
-        curP = l.FirstOrDefault(i => i.IdPet==State.curPetClient);
+        change = true;
+
+        curP = State.allpets.FirstOrDefault(i => i.IdPet == State.curPetClient);
 
         selectedBreed = State.allbreeds.FirstOrDefault(q => q.IdBreed == curP.IdBreed);
 
