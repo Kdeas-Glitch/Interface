@@ -17,7 +17,7 @@ public partial class ClientPet
 
     public virtual Breed IdBreedNavigation { get; set; } = null!;
 
-    //public virtual Client IdClientNavigation { get; set; } = null!;
+    public virtual Client IdClientNavigation { get; set; } = null!;
 
 
 }

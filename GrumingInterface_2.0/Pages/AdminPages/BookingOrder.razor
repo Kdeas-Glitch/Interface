@@ -3,7 +3,23 @@
 <div class="queue-page container py-3">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="mb-0">Очередь Клиентов</h3>
-        <span class="badge bg-secondary">@list.Count</span>
+        <span class="badge bg-secondary">@filteredList.Count из @list.Count</span>
+    </div>
+
+    <div class="input-group mb-3">
+        <input type="text"
+               class="form-control"
+               placeholder="Поиск по кличке питомца, ФИО хозяина или породе..."
+               @bind="searchQuery"
+               @bind:event="oninput" />
+        @if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    @onclick="ClearSearch">
+                Сбросить
+            </button>
+        }
     </div>
 
     @if (isLoading)
@@ -20,13 +36,20 @@
             В очереди пока нет записей.
         </div>
     }
+    else if (filteredList.Count == 0)
+    {
+        <div class="alert alert-light border text-muted">
+            По запросу «@searchQuery» ничего не найдено.
+        </div>
+    }
     else
     {
         <ul class="queue-list">
-            @foreach (var item in list)
+            @foreach (var item in filteredList)
             {
                 var breedName = item.IdPetNavigation?.IdBreedNavigation?.Name ?? "Порода не указана";
                 var petName = item.IdPetNavigation?.Name;
+                var ownerName = GetOwnerFullName(item);
                 var complexName = item.IdCompNavigation?.Name;
                 var services = item.IdCompNavigation?.IdServices ?? Enumerable.Empty<Service>();
 
@@ -61,7 +84,14 @@
                     </div>
 
                     <div class="queue-services">
-                        <div class="queue-services-title">Процедуры:</div>
+                        <div class="queue-services-row">
+                            <span class="queue-services-title">Процедуры:</span>
+                            @if (!string.IsNullOrWhiteSpace(ownerName))
+                            {
+                                <span class="queue-owner">Хозяин: <strong>@ownerName</strong></span>
+                            }
+                        </div>
+
                         @if (services.Any())
                         {
                             <div class="services-tags">
@@ -138,11 +168,24 @@
         border-top: 1px solid #f1f5f9;
     }
 
+    .queue-services-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
     .queue-services-title {
         font-size: 0.85rem;
         font-weight: 500;
         color: #475569;
-        margin-bottom: 6px;
+    }
+
+    .queue-owner {
+        font-size: 0.85rem;
+        color: #334155;
     }
 
     .services-tags {
@@ -166,8 +209,33 @@
 
 @code {
     private List<OrderClient> list = new();
+    private string searchQuery = string.Empty;
     private bool isLoading = true;
     private string? errorMessage;
+
+    private List<OrderClient> filteredList
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(searchQuery))
+            {
+                return list;
+            }
+
+            var query = searchQuery.Trim();
+
+            return list.Where(item =>
+            {
+                var petName = item.IdPetNavigation?.Name ?? string.Empty;
+                var breedName = item.IdPetNavigation?.IdBreedNavigation?.Name ?? string.Empty;
+                var ownerName = GetOwnerFullName(item);
+
+                return petName.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || breedName.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || ownerName.Contains(query, StringComparison.OrdinalIgnoreCase);
+            }).ToList();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -187,10 +255,25 @@
         }
     }
 
+    private static string GetOwnerFullName(OrderClient item)
+    {
+        var client = item.IdPetNavigation?.IdClientNavigation;
+
+        if (client is null)
+        {
+            return string.Empty;
+        }
+
+        return client.Fio;
+    }
+
+    private void ClearSearch()
+    {
+        searchQuery = string.Empty;
+    }
+
     private void BookS(OrderClient oc)
     {
-        // Если нужно передать выбранную заявку дальше через State:
-        // State.SelectedOrder = oc;
         NavManager.NavigateTo("BookClient");
     }
 }
