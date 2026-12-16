@@ -57,7 +57,7 @@ namespace GrumingInterface_2._0
 
         public async Task GetAllListAdmin()
         {
-            var res = await client.GetFromJsonAsync<GetAdmin>($"api/Main/Admin");
+            var res = await client.GetFromJsonAsync<GetAdmin>($"api/History");
 
             if (res == null)
                 return;
