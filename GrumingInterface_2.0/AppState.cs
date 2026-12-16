@@ -122,7 +122,7 @@ namespace GrumingInterface_2._0
                         allpets = allpets.Where(q => q.IdClient == User.Clientid).ToList();
                     }
 
-                    GetAllListAdmin();
+                    await GetAllListAdmin();
 
                     await js.InvokeVoidAsync("console.log", allhistories);
                 }
