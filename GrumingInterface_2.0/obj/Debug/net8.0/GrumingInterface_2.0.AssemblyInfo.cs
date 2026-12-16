@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GrumingInterface_2.0")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+00bdbd479c974c712c81d6d36fd81119b42bf9a3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d91dfe126a88fe5ef67356ca24a629242a5da1a1")]
 [assembly: System.Reflection.AssemblyProductAttribute("GrumingInterface_2.0")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GrumingInterface_2.0")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

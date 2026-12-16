@@ -1,0 +1,263 @@
+﻿@page "/BookTime"
+
+<div class="book-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-0">Выбор времени</h3>
+            @if (State.newBook is not null)
+            {
+                <small class="text-muted">
+                    Дата: <strong>@State.newBook.PlanDate.ToString("dd.MM.yyyy")</strong>
+                </small>
+            }
+        </div>
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                @onclick="GoBack">
+            Назад
+        </button>
+    </div>
+
+    @if (State.newBook is null)
+    {
+        <div class="alert alert-warning">
+            Дата не выбрана. Вернитесь на предыдущий шаг.
+        </div>
+    }
+    else
+    {
+        <!-- Блок существующих записей на выбранный день -->
+        <div class="book-card mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Записи на @State.newBook.PlanDate.ToString("dd.MM.yyyy")</h6>
+                <span class="badge bg-secondary">@dayHistories.Count</span>
+            </div>
+
+            @if (dayHistories.Count == 0)
+            {
+                <div class="text-muted small">На этот день записей пока нет — свободны все слоты.</div>
+            }
+            else
+            {
+                <ul class="day-history-list">
+                    @foreach (var h in dayHistories)
+                    {
+                        var petName = h.IdOrderNavigation?.IdPetNavigation?.Name ?? "Питомец не указан";
+                        var breedName = h.IdOrderNavigation?.IdPetNavigation?.IdBreedNavigation?.Name;
+                        var complexName = h.IdOrderNavigation?.IdCompNavigation?.Name;
+                        var totalMinutes = h.IdOrderNavigation?.IdCompNavigation?.IdServices?.Sum(s => s.Time ?? 0) ?? 0;
+
+                        <li @key="h.IdHistory" class="day-history-item">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <strong>@petName</strong>
+                                    @if (!string.IsNullOrWhiteSpace(breedName))
+                                    {
+                                        <span class="text-muted">(@breedName)</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(complexName))
+                                    {
+                                        <div class="small text-secondary">Комплекс: @complexName</div>
+                                    }
+                                </div>
+
+                                @if (totalMinutes > 0)
+                                {
+                                    <span class="badge bg-light text-dark border">~@totalMinutes мин</span>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(h.Comment))
+                            {
+                                <div class="small text-muted mt-1">@h.Comment</div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <!-- Выбор готового слота или ручной ввод времени -->
+        <div class="book-card">
+            <label class="form-label fw-semibold">Быстрый выбор времени</label>
+            <div class="slots-grid mb-3">
+                @foreach (var slot in quickSlots)
+                {
+                    var isSelected = selectedTime == slot;
+                    <button type="button"
+                            class="btn btn-sm @(isSelected ? "btn-primary" : "btn-outline-primary")"
+                            @onclick="() => SelectSlot(slot)">
+                        @slot.ToString("HH:mm")
+                    </button>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Или введите время вручную</label>
+                <input type="time"
+                       class="form-control"
+                       @bind="selectedTime" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Комментарий к записи</label>
+                <input type="text"
+                       class="form-control"
+                       placeholder="Дополнительная заметка..."
+                       @bind="extraComment" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger py-2 mb-3">@errorMessage</div>
+            }
+
+            <button type="button"
+                    class="btn btn-success w-100"
+                    disabled="@(isSaving || selectedTime is null)"
+                    @onclick="ConfirmBooking">
+                @(isSaving ? "Сохранение..." : "Подтвердить запись")
+            </button>
+        </div>
+    }
+</div>
+
+<style>
+    .book-page {
+        max-width: 640px;
+    }
+
+    .book-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .day-history-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .day-history-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+    }
+
+    .slots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+        gap: 8px;
+    }
+</style>
+
+@code {
+    private TimeOnly? selectedTime = new TimeOnly(10, 0);
+    private string extraComment = string.Empty;
+    private bool isSaving;
+    private string? errorMessage;
+
+    private readonly List<TimeOnly> quickSlots = new()
+    {
+        new TimeOnly(9, 0),
+        new TimeOnly(10, 30),
+        new TimeOnly(12, 0),
+        new TimeOnly(13, 30),
+        new TimeOnly(15, 0),
+        new TimeOnly(16, 30),
+        new TimeOnly(18, 0),
+        new TimeOnly(19, 30)
+    };
+
+    // Все записи из State.histories на выбранный PlanDate
+    private List<History> dayHistories => State.newBook is null
+        ? new List<History>()
+        : State.histories
+            .Where(h => h.PlanDate == State.newBook.PlanDate)
+            .OrderBy(h => h.IdHistory)
+            .ToList();
+
+    protected override void OnInitialized()
+    {
+        if (State.newBook is null)
+        {
+            NavManager.NavigateTo("BookClient");
+            return;
+        }
+
+        extraComment = State.newBook.Comment ?? string.Empty;
+    }
+
+    private void SelectSlot(TimeOnly slot)
+    {
+        selectedTime = slot;
+        errorMessage = null;
+    }
+
+    private void GoBack()
+    {
+        NavManager.NavigateTo("BookClient");
+    }
+
+    private async Task ConfirmBooking()
+    {
+        if (State.newBook is null)
+        {
+            NavManager.NavigateTo("BookClient");
+            return;
+        }
+
+        if (selectedTime is null)
+        {
+            errorMessage = "Укажите время записи.";
+            return;
+        }
+
+        isSaving = true;
+        errorMessage = null;
+
+        try
+        {
+            var timeLabel = $"Время: {selectedTime.Value:HH:mm}";
+            var fullComment = string.IsNullOrWhiteSpace(extraComment)
+                ? timeLabel
+                : $"{timeLabel}. {extraComment.Trim()}";
+
+            State.newBook.Comment = fullComment;
+
+            // Отправка DTO на API (в History есть BitArray IsComplete, поэтому лучше слать плоский DTO)
+            var payload = new
+            {
+                idOrder = State.newBook.IdOrder,
+                planDate = State.newBook.PlanDate,
+                planTime = selectedTime.Value,
+                comment = fullComment
+            };
+
+            var response = await State.client.PostAsJsonAsync("api/History", payload);
+
+            if (response.IsSuccessStatusCode)
+            {
+                NavManager.NavigateTo("BookingOrder");
+                return;
+            }
+
+            errorMessage = "Не удалось сохранить запись.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Ошибка при сохранении: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+}

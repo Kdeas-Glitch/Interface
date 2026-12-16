@@ -158,10 +158,15 @@
 
         errorMessage = null;
 
-        // Сохраните выбранную дату в State (например, State.curDate = selectedDate.Value)
-        // State.curDate = selectedDate.Value;
 
-        // Замените "BookTime" на маршрут вашей следующей страницы
+        State.newBook = new();
+
+        State.newBook.PlanDate = (DateOnly)selectedDate;
+
+        State.newBook.IdOrder = State.curBook.IdOrder;
+
+        State.newBook.IdOrderNavigation = State.curBook;
+
         NavManager.NavigateTo("BookTime");
     }
 }

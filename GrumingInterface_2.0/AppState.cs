@@ -19,6 +19,10 @@ namespace GrumingInterface_2._0
 
         public OrderClient? curBook = null;
 
+        public History? newBook = null;
+
+        public List<History> allhistories = new();
+
         public List<Breed> allbreeds = new();
 
         public List<TypeAnimal> alltypes = new();
@@ -49,6 +53,24 @@ namespace GrumingInterface_2._0
             allservice = res.Ser.ToList();
 
             await js.InvokeVoidAsync("console.log", allcomplex);
+        }
+
+        public async Task GetAllListAdmin()
+        {
+            var res = await client.GetFromJsonAsync<GetAdmin>($"api/Main/Admin");
+
+            if (res == null)
+                return;
+
+
+            allhistories = res.histories.ToList();
+        }
+
+        public class GetAdmin
+        {
+            public List<History> histories;
+
+
         }
 
         public async void UpdateClientPets()
@@ -102,6 +124,11 @@ namespace GrumingInterface_2._0
                     {
                         allpets = allpets.Where(q => q.IdClient == User.Clientid).ToList();
                     }
+                    else
+                    {
+                        GetAllListAdmin();
+                    }
+                    GetAllListAdmin();
                 }
             }
             catch (Exception ex)
