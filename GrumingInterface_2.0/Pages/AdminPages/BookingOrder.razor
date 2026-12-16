@@ -1,41 +1,196 @@
 ﻿@page "/BookingOrder"
 
-<h3>Очередь Клиентов</h3>
+<div class="queue-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Очередь Клиентов</h3>
+        <span class="badge bg-secondary">@list.Count</span>
+    </div>
 
-<ul>
-    @foreach (var item in list)
+    @if (isLoading)
     {
-        <li @key="item.IdOrder">
-
-            <strong>@item.IdPetNavigation.IdBreedNavigation.Name</strong>
-
-            <p>Процедуры:</p>
-            @foreach(var i in item.IdCompNavigation.IdServices){
-                <p>@i.Name </p>
-            }
-
-            <button @onclick="() => BookS(item)">Записать</button>
-
-        </li>
+        <div class="text-muted py-4">Загрузка очереди...</div>
     }
-</ul>
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+    else if (list.Count == 0)
+    {
+        <div class="alert alert-light border text-muted">
+            В очереди пока нет записей.
+        </div>
+    }
+    else
+    {
+        <ul class="queue-list">
+            @foreach (var item in list)
+            {
+                var breedName = item.IdPetNavigation?.IdBreedNavigation?.Name ?? "Порода не указана";
+                var petName = item.IdPetNavigation?.Name;
+                var complexName = item.IdCompNavigation?.Name;
+                var services = item.IdCompNavigation?.IdServices ?? Enumerable.Empty<Service>();
 
+                <li @key="item.IdOrder" class="queue-card">
+                    <div class="queue-card-header">
+                        <div>
+                            <div class="queue-breed">@breedName</div>
+                            @if (!string.IsNullOrWhiteSpace(petName) || !string.IsNullOrWhiteSpace(complexName))
+                            {
+                                <div class="queue-meta">
+                                    @if (!string.IsNullOrWhiteSpace(petName))
+                                    {
+                                        <span>Питомец: <strong>@petName</strong></span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(petName) && !string.IsNullOrWhiteSpace(complexName))
+                                    {
+                                        <span>•</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(complexName))
+                                    {
+                                        <span>Комплекс: <strong>@complexName</strong></span>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-primary btn-sm queue-btn"
+                                @onclick="() => BookS(item)">
+                            Записать
+                        </button>
+                    </div>
+
+                    <div class="queue-services">
+                        <div class="queue-services-title">Процедуры:</div>
+                        @if (services.Any())
+                        {
+                            <div class="services-tags">
+                                @foreach (var service in services)
+                                {
+                                    <span class="service-chip">@service.Name</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Список процедур пуст</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<style>
+    .queue-page {
+        max-width: 720px;
+    }
+
+    .queue-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .queue-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+        .queue-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+        }
+
+    .queue-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .queue-breed {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .queue-meta {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-top: 2px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .queue-services {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .queue-services-title {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #475569;
+        margin-bottom: 6px;
+    }
+
+    .services-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .service-chip {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 0.82rem;
+    }
+
+    .queue-btn {
+        white-space: nowrap;
+    }
+</style>
 
 @code {
-
-
-
-    List<OrderClient> list = new();
+    private List<OrderClient> list = new();
+    private bool isLoading = true;
+    private string? errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
-        list = await State.client.GetFromJsonAsync<List<OrderClient>>("/api/Order");
-
-        await JS.InvokeVoidAsync("console.log", "Список:", list);
+        try
+        {
+            var loaded = await State.client.GetFromJsonAsync<List<OrderClient>>("api/Order");
+            list = loaded ?? new List<OrderClient>();
+            await JS.InvokeVoidAsync("console.log", "Список:", list);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Не удалось загрузить очередь: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 
     private void BookS(OrderClient oc)
     {
-        
+        // Если нужно передать выбранную заявку дальше через State:
+        // State.SelectedOrder = oc;
+        NavManager.NavigateTo("BookClient");
     }
 }
