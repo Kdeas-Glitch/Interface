@@ -1,7 +1,167 @@
 ﻿@page "/BookClient"
 
-<h3>BookClient</h3>
+<div class="book-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Выбор даты записи</h3>
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                @onclick="GoBack">
+            Назад
+        </button>
+    </div>
+
+    @if (State.curBook is null)
+    {
+        <div class="alert alert-warning">
+            Запись не выбрана. Вернитесь в очередь клиентов и выберите заявку.
+        </div>
+    }
+    else
+    {
+        var order = State.curBook;
+        var petName = order.IdPetNavigation?.Name ?? "Не указан";
+        var breedName = order.IdPetNavigation?.IdBreedNavigation?.Name ?? "Порода не указана";
+        var complexName = order.IdCompNavigation?.Name ?? "Комплекс не указан";
+        var services = order.IdCompNavigation?.IdServices ?? Enumerable.Empty<Service>();
+
+        <div class="book-card mb-3">
+            <div class="book-title">@breedName — @petName</div>
+            <div class="book-subtitle">Комплекс: <strong>@complexName</strong></div>
+
+            @if (!string.IsNullOrWhiteSpace(order.Comment))
+            {
+                <div class="book-comment mt-2">
+                    Комментарий клиента: <span>@order.Comment</span>
+                </div>
+            }
+
+            @if (services.Any())
+            {
+                <div class="services-tags mt-2">
+                    @foreach (var service in services)
+                    {
+                        <span class="service-chip">@service.Name</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="book-card">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Дата процедуры</label>
+                <input type="date"
+                       class="form-control"
+                       min="@minDateString"
+                       @bind="selectedDate" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger py-2 mb-3">@errorMessage</div>
+            }
+
+            <button type="button"
+                    class="btn btn-primary w-100"
+                    disabled="@(selectedDate is null)"
+                    @onclick="GoNext">
+                Далее
+            </button>
+        </div>
+    }
+</div>
+
+<style>
+    .book-page {
+        max-width: 600px;
+    }
+
+    .book-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .book-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .book-subtitle {
+        font-size: 0.9rem;
+        color: #475569;
+        margin-top: 2px;
+    }
+
+    .book-comment {
+        font-size: 0.875rem;
+        color: #334155;
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 8px 10px;
+    }
+
+    .services-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .service-chip {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 0.82rem;
+    }
+</style>
 
 @code {
+    private DateOnly? selectedDate = DateOnly.FromDateTime(DateTime.Today);
+    private readonly string minDateString = DateTime.Today.ToString("yyyy-MM-dd");
+    private string? errorMessage;
 
+    protected override void OnInitialized()
+    {
+        if (State.curBook is null)
+        {
+            NavManager.NavigateTo("BookingOrder");
+        }
+    }
+
+    private void GoBack()
+    {
+        NavManager.NavigateTo("BookingOrder");
+    }
+
+    private void GoNext()
+    {
+        if (State.curBook is null)
+        {
+            NavManager.NavigateTo("BookingOrder");
+            return;
+        }
+
+        if (selectedDate is null)
+        {
+            errorMessage = "Выберите дату записи.";
+            return;
+        }
+
+        if (selectedDate < DateOnly.FromDateTime(DateTime.Today))
+        {
+            errorMessage = "Нельзя выбрать прошедшую дату.";
+            return;
+        }
+
+        errorMessage = null;
+
+        // Сохраните выбранную дату в State (например, State.curDate = selectedDate.Value)
+        // State.curDate = selectedDate.Value;
+
+        // Замените "BookTime" на маршрут вашей следующей страницы
+        NavManager.NavigateTo("BookTime");
+    }
 }
