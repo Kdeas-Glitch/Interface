@@ -46,6 +46,8 @@
                         var breedName = h.IdOrderNavigation?.IdPetNavigation?.IdBreedNavigation?.Name;
                         var complexName = h.IdOrderNavigation?.IdCompNavigation?.Name;
                         var totalMinutes = h.IdOrderNavigation?.IdCompNavigation?.IdServices?.Sum(s => s.Time) ?? 0;
+                        var displayTime = GetHistoryTime(h);
+                        var cleanComment = GetCleanComment(h.Comment);
 
                         <li @key="h.IdHistory" class="day-history-item">
                             <div class="d-flex justify-content-between align-items-start gap-2">
@@ -67,9 +69,16 @@
                                 }
                             </div>
 
-                            @if (!string.IsNullOrWhiteSpace(h.Comment))
+                            @if (displayTime is not null)
                             {
-                                <div class="small text-muted mt-1">@h.Comment</div>
+                                <div class="small mt-1">
+                                    Время: <strong>@displayTime.Value.ToString("HH:mm")</strong>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(cleanComment))
+                            {
+                                <div class="small text-muted mt-1">@cleanComment</div>
                             }
                         </li>
                     }
@@ -81,14 +90,21 @@
         <div class="book-card">
             <label class="form-label fw-semibold">Быстрый выбор времени</label>
             <div class="slots-grid mb-3">
-                @foreach (var slot in quickSlots)
+                @if (quickSlots.Count == 0)
                 {
-                    var isSelected = selectedTime == slot;
-                    <button type="button"
-                            class="btn btn-sm @(isSelected ? "btn-primary" : "btn-outline-primary")"
-                            @onclick="() => SelectSlot(slot)">
-                        @slot.ToString("HH:mm")
-                    </button>
+                    <span class="text-muted small">Нет доступных слотов в заданных границах времени.</span>
+                }
+                else
+                {
+                    @foreach (var slot in quickSlots)
+                    {
+                        var isSelected = selectedTime == slot;
+                        <button type="button"
+                                class="btn btn-sm @(isSelected ? "btn-primary" : "btn-outline-primary")"
+                                @onclick="() => SelectSlot(slot)">
+                            <strong>@slot.ToString("HH:mm")</strong>
+                        </button>
+                    }
                 }
             </div>
 
@@ -164,17 +180,25 @@
     private bool isSaving;
     private string? errorMessage;
 
+    private List<History> dayHistories => State.newBook is null
+        ? new List<History>()
+        : State.allhistories
+            .Where(h => h.PlanDate == State.newBook.PlanDate)
+            .OrderBy(h => h.IdHistory)
+            .ToList();
+
     private List<TimeOnly> quickSlots
     {
         get
         {
-            const int minHour = 8;
+            const int minHour = 6;
             const int maxHour = 21;
             var slots = new List<TimeOnly>();
 
             var existingTimes = dayHistories
-                .Select(h => h.Time)
-                .Where(t => t != default)
+                .Select(GetHistoryTime)
+                .Where(t => t is not null)
+                .Select(t => t!.Value)
                 .OrderBy(t => t)
                 .ToList();
 
@@ -193,7 +217,7 @@
 
             if (lastTime < new TimeOnly(12, 0))
             {
-                // Запись до 12:00 — шаги назад по 3 часа в рамках дня
+                // Запись до 12:00 — шаги назад по 3 часа
                 for (int hour = baseHour - 3; hour >= minHour; hour -= 3)
                 {
                     slots.Add(new TimeOnly(hour, minute));
@@ -202,7 +226,7 @@
             }
             else
             {
-                // Запись в 12:00 или позже — шаги вперёд по 3 часа до конца дня
+                // Запись с 12:00 и позже — шаги вперёд по 3 часа
                 for (int hour = baseHour + 3; hour <= maxHour; hour += 3)
                 {
                     slots.Add(new TimeOnly(hour, minute));
@@ -213,13 +237,6 @@
         }
     }
 
-    private List<History> dayHistories => State.newBook is null
-        ? new List<History>()
-        : State.allhistories
-            .Where(h => h.PlanDate == State.newBook.PlanDate)
-            .OrderBy(h => h.IdHistory)
-            .ToList();
-
     protected override void OnInitialized()
     {
         if (State.newBook is null)
@@ -228,7 +245,47 @@
             return;
         }
 
-        extraComment = State.newBook.Comment ?? string.Empty;
+        extraComment = GetCleanComment(State.newBook.Comment) ?? string.Empty;
+    }
+
+    private TimeOnly? GetHistoryTime(History h)
+    {
+        if (h.Time != default)
+        {
+            return h.Time;
+        }
+
+        if (!string.IsNullOrWhiteSpace(h.Comment) && h.Comment.StartsWith("Время:", StringComparison.OrdinalIgnoreCase))
+        {
+            var raw = h.Comment["Время:".Length..].Trim();
+            var part = raw.Split('.', ' ', ',').FirstOrDefault();
+            if (TimeOnly.TryParseExact(part, "HH:mm", out var parsed))
+            {
+                return parsed;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? GetCleanComment(string? comment)
+    {
+        if (string.IsNullOrWhiteSpace(comment))
+        {
+            return null;
+        }
+
+        if (comment.StartsWith("Время:", StringComparison.OrdinalIgnoreCase))
+        {
+            var dotIndex = comment.IndexOf('.');
+            if (dotIndex >= 0 && dotIndex + 1 < comment.Length)
+            {
+                return comment[(dotIndex + 1)..].Trim();
+            }
+            return null;
+        }
+
+        return comment;
     }
 
     private void SelectSlot(TimeOnly slot)
