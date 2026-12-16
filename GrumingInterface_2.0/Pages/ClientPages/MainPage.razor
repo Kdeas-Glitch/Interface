@@ -1,16 +1,132 @@
 ﻿@page "/MainClient"
 
+<div class="main-page container py-3">
+    <div class="mb-3">
+        <h3 class="mb-1">Главная страница</h3>
+        <div class="text-muted small">Выберите действие или посмотрите актуальную ленту</div>
+    </div>
 
-<h3>Главная страница</h3>
+    <!-- Блок быстрых действий -->
+    <div class="actions-grid mb-4">
+        <button type="button"
+                class="action-card action-primary"
+                @onclick="PetsPage">
+            <span class="action-title">Мои питомцы</span>
+            <span class="action-subtitle">Профиль и список любимцев</span>
+        </button>
 
-<button onclick=@PetsPage>Мои питомцы</button>
+        <button type="button"
+                class="action-card action-accent"
+                @onclick="ServicePage">
+            <span class="action-title">Записаться на процедуры</span>
+            <span class="action-subtitle">Выбор комплекса и заявки</span>
+        </button>
 
-<button onclick=@ServicePage>Записаться на процедуры</button>
+        <button type="button"
+                class="action-card"
+                @onclick="CurPage">
+            <span class="action-title">Текущая запись</span>
+            <span class="action-subtitle">Статус и детали визита</span>
+        </button>
+    </div>
 
-<button onclick=@ServicePage>Текущая запись</button>
+    <!-- Задел под будущую ленту -->
+    <section class="feed-section">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Лента</h5>
+            <span class="badge bg-light text-dark border">Скоро</span>
+        </div>
+
+        <div class="feed-placeholder">
+            <div class="feed-placeholder-title">Здесь появится лента новостей, акций и напоминаний</div>
+            <div class="feed-placeholder-text">
+                Раздел уже подготовлен под кнопками — можно будет выводить карточки записей, советы по уходу и спецпредложения.
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+    .main-page {
+        max-width: 720px;
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+    }
+
+    .action-card {
+        text-align: left;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        cursor: pointer;
+    }
+
+        .action-card:hover {
+            transform: translateY(-1px);
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        .action-card:active {
+            transform: translateY(0);
+        }
+
+    .action-primary {
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+        border-color: #bfdbfe;
+    }
+
+    .action-accent {
+        background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+        border-color: #bbf7d0;
+    }
+
+    .action-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .action-subtitle {
+        font-size: 0.84rem;
+        color: #64748b;
+    }
+
+    .feed-section {
+        margin-top: 8px;
+    }
+
+    .feed-placeholder {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 20px 16px;
+    }
+
+    .feed-placeholder-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 4px;
+    }
+
+    .feed-placeholder-text {
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+</style>
 
 @code {
-
     private void PetsPage()
     {
         NavManager.NavigateTo("Petes");
@@ -23,7 +139,7 @@
 
     private void CurPage()
     {
+        // Замените на нужный маршрут текущей записи, когда он будет готов
         NavManager.NavigateTo("Petes");
     }
-
 }
