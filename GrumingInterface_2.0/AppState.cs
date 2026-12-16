@@ -17,6 +17,7 @@ namespace GrumingInterface_2._0
 
         public int curPetClient = -1;
 
+        public OrderClient? curBook = null;
 
         public List<Breed> allbreeds = new();
 

@@ -48,9 +48,13 @@
             @foreach (var item in filteredList)
             {
                 var breedName = item.IdPetNavigation?.IdBreedNavigation?.Name ?? "Порода не указана";
+
                 var petName = item.IdPetNavigation?.Name;
+
                 var ownerName = GetOwnerFullName(item);
+
                 var complexName = item.IdCompNavigation?.Name;
+
                 var services = item.IdCompNavigation?.IdServices ?? Enumerable.Empty<Service>();
 
                 <li @key="item.IdOrder" class="queue-card">
@@ -209,8 +213,11 @@
 
 @code {
     private List<OrderClient> list = new();
+
     private string searchQuery = string.Empty;
+
     private bool isLoading = true;
+
     private string? errorMessage;
 
     private List<OrderClient> filteredList
@@ -233,12 +240,14 @@
                 return petName.Contains(query, StringComparison.OrdinalIgnoreCase)
                     || breedName.Contains(query, StringComparison.OrdinalIgnoreCase)
                     || ownerName.Contains(query, StringComparison.OrdinalIgnoreCase);
+
             }).ToList();
         }
     }
 
     protected override async Task OnInitializedAsync()
     {
+        State.curBook = null;
         try
         {
             var loaded = await State.client.GetFromJsonAsync<List<OrderClient>>("api/Order");
@@ -274,6 +283,7 @@
 
     private void BookS(OrderClient oc)
     {
+        State.curBook = oc;
         NavManager.NavigateTo("BookClient");
     }
 }
