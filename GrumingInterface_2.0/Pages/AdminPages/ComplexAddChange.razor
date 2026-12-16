@@ -84,8 +84,8 @@
             "api/Service/complex",
             new
             {
-                name = cp.Name,
-                list = cp.IdServices
+                name = cp.Name.Trim(),
+                list = cp.IdServices.Select(s => s.IdService).ToList()
             }
         );
 

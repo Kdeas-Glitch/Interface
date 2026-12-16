@@ -31,7 +31,7 @@
     {
         list = await State.client.GetFromJsonAsync<List<OrderClient>>("/api/Order");
 
-        await JS.InvokeVoidAsync("console.error", "Список:", list);
+        await JS.InvokeVoidAsync("console.log", "Список:", list);
     }
 
     private void BookS(OrderClient oc)
