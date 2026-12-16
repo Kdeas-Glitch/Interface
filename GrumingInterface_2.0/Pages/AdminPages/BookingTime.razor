@@ -168,8 +168,8 @@
     {
         get
         {
-            var dayStart = new TimeOnly(8, 0);
-            var dayEnd = new TimeOnly(21, 0);
+            const int minHour = 8;
+            const int maxHour = 21;
             var slots = new List<TimeOnly>();
 
             var existingTimes = dayHistories
@@ -180,35 +180,32 @@
 
             if (existingTimes.Count == 0)
             {
-                for (var t = new TimeOnly(9, 0); t <= dayEnd; t = t.AddHours(3))
+                for (int hour = 9; hour <= maxHour; hour += 3)
                 {
-                    slots.Add(t);
+                    slots.Add(new TimeOnly(hour, 0));
                 }
                 return slots;
             }
 
             var lastTime = existingTimes.Last();
+            int baseHour = lastTime.Hour;
+            int minute = lastTime.Minute;
 
             if (lastTime < new TimeOnly(12, 0))
             {
-                // Запись до 12:00 — идём назад с шагом 3 часа
-                var current = lastTime.AddHours(-3);
-                while (current >= dayStart && current < lastTime)
+                // Запись до 12:00 — шаги назад по 3 часа в рамках дня
+                for (int hour = baseHour - 3; hour >= minHour; hour -= 3)
                 {
-                    slots.Add(current);
-                    if (current.Hour < 3) break; 
-                    current = current.AddHours(-3);
+                    slots.Add(new TimeOnly(hour, minute));
                 }
                 slots.Reverse();
             }
             else
             {
-                var current = lastTime.AddHours(3);
-                while (current <= dayEnd && current > lastTime)
+                // Запись в 12:00 или позже — шаги вперёд по 3 часа до конца дня
+                for (int hour = baseHour + 3; hour <= maxHour; hour += 3)
                 {
-                    slots.Add(current);
-                    if (current.Hour >= 21) break;
-                    current = current.AddHours(3);
+                    slots.Add(new TimeOnly(hour, minute));
                 }
             }
 
