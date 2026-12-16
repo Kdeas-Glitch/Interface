@@ -60,7 +60,7 @@
                 <li @key="item.IdOrder" class="queue-card">
                     <div class="queue-card-header">
                         <div>
-                            <div class="queue-breed">@breedName</div>
+                            <div class="queue-breed">@ownerName</div>
                             @if (!string.IsNullOrWhiteSpace(petName) || !string.IsNullOrWhiteSpace(complexName))
                             {
                                 <div class="queue-meta">
@@ -90,9 +90,9 @@
                     <div class="queue-services">
                         <div class="queue-services-row">
                             <span class="queue-services-title">Процедуры:</span>
-                            @if (!string.IsNullOrWhiteSpace(ownerName))
+                            @if (!string.IsNullOrWhiteSpace(breedName))
                             {
-                                <span class="queue-owner">Хозяин: <strong>@ownerName</strong></span>
+                                <span class="queue-owner">Порода: <strong>@breedName</strong></span>
                             }
                         </div>
 
