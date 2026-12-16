@@ -3,11 +3,9 @@
 <h3>Очередь Клиентов</h3>
 
 <ul>
-    @foreach (var item in list)
+    @* @foreach (var item in list)
     {
-        bool isSelected = SelectedName == item.Name;
-
-        <li @key="item.Name"
+        <li @key="item."
             class="item-card @(isSelected ? "selected" : "")"
             @onclick="() => SelectItem(item)">
 
@@ -16,7 +14,7 @@
             <button @onclick="() => Change(item)">Изменить</button>
 
         </li>
-    }
+    } *@
 </ul>
 
 
