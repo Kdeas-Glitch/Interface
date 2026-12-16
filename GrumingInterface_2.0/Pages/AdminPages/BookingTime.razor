@@ -45,7 +45,7 @@
                         var petName = h.IdOrderNavigation?.IdPetNavigation?.Name ?? "Питомец не указан";
                         var breedName = h.IdOrderNavigation?.IdPetNavigation?.IdBreedNavigation?.Name;
                         var complexName = h.IdOrderNavigation?.IdCompNavigation?.Name;
-                        var totalMinutes = h.IdOrderNavigation?.IdCompNavigation?.IdServices?.Sum(s => s.Time ?? 0) ?? 0;
+                        var totalMinutes = h.IdOrderNavigation?.IdCompNavigation?.IdServices?.Sum(s => s.Time) ?? 0;
 
                         <li @key="h.IdHistory" class="day-history-item">
                             <div class="d-flex justify-content-between align-items-start gap-2">
@@ -179,7 +179,7 @@
     // Все записи из State.histories на выбранный PlanDate
     private List<History> dayHistories => State.newBook is null
         ? new List<History>()
-        : State.histories
+        : State.allhistories
             .Where(h => h.PlanDate == State.newBook.PlanDate)
             .OrderBy(h => h.IdHistory)
             .ToList();
