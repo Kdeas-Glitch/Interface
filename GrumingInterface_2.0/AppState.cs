@@ -51,19 +51,16 @@ namespace GrumingInterface_2._0
             allcomplex = res.Com.ToList();
 
             allservice = res.Ser.ToList();
-
-            await js.InvokeVoidAsync("console.log", allcomplex);
         }
 
         public async Task GetAllListAdmin()
         {
-            var res = await client.GetFromJsonAsync<GetAdmin>($"api/History");
+            var res = await client.GetFromJsonAsync<List<History>>("api/History");
 
             if (res == null)
                 return;
 
-
-            allhistories = res.histories.ToList();
+            allhistories = res;
         }
 
         public class GetAdmin
@@ -124,10 +121,7 @@ namespace GrumingInterface_2._0
                     {
                         allpets = allpets.Where(q => q.IdClient == User.Clientid).ToList();
                     }
-                    else
-                    {
-                        GetAllListAdmin();
-                    }
+
                     GetAllListAdmin();
 
                     await js.InvokeVoidAsync("console.log", allhistories);
