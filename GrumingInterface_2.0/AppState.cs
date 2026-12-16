@@ -129,6 +129,8 @@ namespace GrumingInterface_2._0
                         GetAllListAdmin();
                     }
                     GetAllListAdmin();
+
+                    await js.InvokeVoidAsync("console.log", allhistories);
                 }
             }
             catch (Exception ex)
