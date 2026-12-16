@@ -164,19 +164,58 @@
     private bool isSaving;
     private string? errorMessage;
 
-    private readonly List<TimeOnly> quickSlots = new()
+    private List<TimeOnly> quickSlots
     {
-        new TimeOnly(9, 0),
-        new TimeOnly(10, 30),
-        new TimeOnly(12, 0),
-        new TimeOnly(13, 30),
-        new TimeOnly(15, 0),
-        new TimeOnly(16, 30),
-        new TimeOnly(18, 0),
-        new TimeOnly(19, 30)
-    };
+        get
+        {
+            var dayStart = new TimeOnly(8, 0);
+            var dayEnd = new TimeOnly(21, 0);
+            var slots = new List<TimeOnly>();
 
-    // Все записи из State.histories на выбранный PlanDate
+            var existingTimes = dayHistories
+                .Select(h => h.Time)
+                .Where(t => t != default)
+                .OrderBy(t => t)
+                .ToList();
+
+            if (existingTimes.Count == 0)
+            {
+                for (var t = new TimeOnly(9, 0); t <= dayEnd; t = t.AddHours(3))
+                {
+                    slots.Add(t);
+                }
+                return slots;
+            }
+
+            var lastTime = existingTimes.Last();
+
+            if (lastTime < new TimeOnly(12, 0))
+            {
+                // Запись до 12:00 — идём назад с шагом 3 часа
+                var current = lastTime.AddHours(-3);
+                while (current >= dayStart && current < lastTime)
+                {
+                    slots.Add(current);
+                    if (current.Hour < 3) break; 
+                    current = current.AddHours(-3);
+                }
+                slots.Reverse();
+            }
+            else
+            {
+                var current = lastTime.AddHours(3);
+                while (current <= dayEnd && current > lastTime)
+                {
+                    slots.Add(current);
+                    if (current.Hour >= 21) break;
+                    current = current.AddHours(3);
+                }
+            }
+
+            return slots;
+        }
+    }
+
     private List<History> dayHistories => State.newBook is null
         ? new List<History>()
         : State.allhistories
@@ -232,7 +271,6 @@
 
             State.newBook.Comment = fullComment;
 
-            // Отправка DTO на API (в History есть BitArray IsComplete, поэтому лучше слать плоский DTO)
             var payload = new
             {
                 idord = State.newBook.IdOrder,
