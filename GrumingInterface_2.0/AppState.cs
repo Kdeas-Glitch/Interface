@@ -31,15 +31,21 @@ namespace GrumingInterface_2._0
 
         public async Task GetAllList(IJSRuntime js)
         {
-            allbreeds = await client.GetFromJsonAsync<List<Breed>>($"api/Breed");
+            var res = await client.GetFromJsonAsync<MainRes>($"api/Main");
 
-            alltypes = await client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
+            if (res == null)
+                return;
 
-            allpets = await client.GetFromJsonAsync<List<ClientPet>>($"api/Pets");
 
-            allcomplex = await client.GetFromJsonAsync<List<Complex>>($"api/Service/complex");
+            allbreeds = res.Breed.ToList();
 
-            allservice = await client.GetFromJsonAsync<List<Service>>($"api/Service");
+            alltypes = res.Type.ToList();
+
+            allpets = res.Pets.ToList();
+
+            allcomplex = res.Com.ToList();
+
+            allservice = res.Ser.ToList();
 
             await js.InvokeVoidAsync("console.log", allcomplex);
         }
@@ -60,14 +66,11 @@ namespace GrumingInterface_2._0
 
         public async Task InitializeAsync(IJSRuntime js)
         {
-            if (js is null)
-                return;
+            if (js is null) return;
 
             await js.InvokeVoidAsync("console.log", "запрос профиля");
 
-            if (_initialized)
-                return;
-
+            if (_initialized) return;
             try
             {
                 User = await js.InvokeAsync<VkUserDto?>("getVkUserInfo");
@@ -86,7 +89,7 @@ namespace GrumingInterface_2._0
                     reg = false;
                 else
                 {
-                    var ans = await r.Content.ReadFromJsonAsync<AuthR>(); //проверить на админа
+                    var ans = await r.Content.ReadFromJsonAsync<AuthR>();
 
                     User.Role = ans.Role;
 
@@ -122,6 +125,15 @@ namespace GrumingInterface_2._0
 
             LastError = message;
             NotifyStateChanged();
+        }
+
+        public class MainRes
+        {
+            public List<Breed> Breed { get; set; } = new();
+            public List<TypeAnimal> Type { get; set; } = new();
+            public List<ClientPet> Pets { get; set; } = new();
+            public List<Service> Ser { get; set; } = new();
+            public List<Complex> Com { get; set; } = new();
         }
 
 

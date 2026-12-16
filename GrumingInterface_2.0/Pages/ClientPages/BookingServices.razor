@@ -96,6 +96,7 @@
 
             if (r.IsSuccessStatusCode)
             {
+                State.SetError("Вы записанны");
                 NavManager.NavigateTo("MainClient");
                 return;
             }
