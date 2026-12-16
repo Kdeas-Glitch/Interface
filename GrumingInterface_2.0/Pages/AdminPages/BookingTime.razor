@@ -217,16 +217,23 @@
 
             if (lastTime < new TimeOnly(12, 0))
             {
-                // Запись до 12:00 — шаги назад по 3 часа
+                // Запись до 12:00 — добавляем слоты назад (за 3 часа) и вперёд (после записи) с шагом 3 часа
+                var beforeSlots = new List<TimeOnly>();
                 for (int hour = baseHour - 3; hour >= minHour; hour -= 3)
+                {
+                    beforeSlots.Add(new TimeOnly(hour, minute));
+                }
+                beforeSlots.Reverse();
+                slots.AddRange(beforeSlots);
+
+                for (int hour = baseHour + 3; hour <= maxHour; hour += 3)
                 {
                     slots.Add(new TimeOnly(hour, minute));
                 }
-                slots.Reverse();
             }
             else
             {
-                // Запись с 12:00 и позже — шаги вперёд по 3 часа
+                // Запись в 12:00 и позже — шаги вперёд по 3 часа
                 for (int hour = baseHour + 3; hour <= maxHour; hour += 3)
                 {
                     slots.Add(new TimeOnly(hour, minute));
