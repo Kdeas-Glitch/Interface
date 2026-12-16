@@ -45,6 +45,7 @@
 
 
 <button onclick=@CreateBooking>Записаться</button>
+<button onclick=@Back>Назад</button>
 
 @code {
     private string comm = "";
@@ -54,6 +55,11 @@
     private ClientPet? ClientP = null;
 
     private bool isSubmitting;
+
+    private void Back()
+    {
+        NavManager.NavigateTo("MainClient");
+    }
 
     private void SelectComplex(Complex complex)
     {

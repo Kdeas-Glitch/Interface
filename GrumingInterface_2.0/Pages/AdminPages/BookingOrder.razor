@@ -2,6 +2,29 @@
 
 <h3>Очередь Клиентов</h3>
 
-@code {
+<ul>
+    @foreach (var item in list)
+    {
+        bool isSelected = SelectedName == item.Name;
 
+        <li @key="item.Name"
+            class="item-card @(isSelected ? "selected" : "")"
+            @onclick="() => SelectItem(item)">
+
+            <strong>@item.Name</strong>
+
+            <button @onclick="() => Change(item)">Изменить</button>
+
+        </li>
+    }
+</ul>
+
+
+@code {
+    List<OrderClient> list = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        list = await State.client.GetFromJsonAsync<List<OrderClient>>("/api/Order");
+    }
 }
