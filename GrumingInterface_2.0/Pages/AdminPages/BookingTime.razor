@@ -235,10 +235,10 @@
             // Отправка DTO на API (в History есть BitArray IsComplete, поэтому лучше слать плоский DTO)
             var payload = new
             {
-                idOrder = State.newBook.IdOrder,
-                planDate = State.newBook.PlanDate,
-                planTime = selectedTime.Value,
-                comment = fullComment
+                idord = State.newBook.IdOrder,
+                date = State.newBook.PlanDate,
+                time = selectedTime.Value,
+                com = fullComment
             };
 
             var response = await State.client.PostAsJsonAsync("api/History", payload);
