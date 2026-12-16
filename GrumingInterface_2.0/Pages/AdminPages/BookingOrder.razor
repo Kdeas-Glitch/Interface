@@ -30,6 +30,8 @@
     protected override async Task OnInitializedAsync()
     {
         list = await State.client.GetFromJsonAsync<List<OrderClient>>("/api/Order");
+
+        await JS.InvokeVoidAsync("console.error", "Список:", list);
     }
 
     private void BookS(OrderClient oc)
