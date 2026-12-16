@@ -3,26 +3,37 @@
 <h3>Очередь Клиентов</h3>
 
 <ul>
-    @* @foreach (var item in list)
+    @foreach (var item in list)
     {
-        <li @key="item."
-            class="item-card @(isSelected ? "selected" : "")"
-            @onclick="() => SelectItem(item)">
+        <li @key="item.IdPetNavigation.IdBreedNavigation.Name">
 
-            <strong>@item.Name</strong>
+            <strong>@item.IdPetNavigation.IdBreedNavigation.Name</strong>
 
-            <button @onclick="() => Change(item)">Изменить</button>
+            <p>Процедуры:</p>
+            @foreach(var i in item.IdCompNavigation.IdServices){
+                <p>@i.Name </p>
+            }
+
+            <button @onclick="() => BookS(item)">Записать</button>
 
         </li>
-    } *@
+    }
 </ul>
 
 
 @code {
+
+
+
     List<OrderClient> list = new();
 
     protected override async Task OnInitializedAsync()
     {
         list = await State.client.GetFromJsonAsync<List<OrderClient>>("/api/Order");
+    }
+
+    private void BookS(OrderClient oc)
+    {
+        
     }
 }

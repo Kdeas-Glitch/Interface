@@ -15,5 +15,9 @@ public partial class ClientPet
 
     public string? Comment { get; set; }
 
+    public virtual Breed IdBreedNavigation { get; set; } = null!;
+
+    //public virtual Client IdClientNavigation { get; set; } = null!;
+
 
 }
