@@ -363,18 +363,15 @@
 
         try
         {
-            var response = await State.client.PostAsJsonAsync($"api/History/confirm",
-            new
-            {
-                History = item,
-            });
+            var response = await State.client.PostAsJsonAsync(
+                "api/History/confirm",
+                new { IdHistory = item.IdHistory }
+            );
 
             if (response.IsSuccessStatusCode)
             {
                 item.Status = "Подтверждено";
-
                 State.SetError("Время записи подтверждено");
-
                 return;
             }
 
