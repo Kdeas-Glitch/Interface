@@ -3,77 +3,259 @@
 
 <PageTitle>Услуги</PageTitle>
 
-<h1 class="qwe">Услуги</h1>
+<div class="services-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="qwe h3 mb-0">Услуги</h1>
+            <div class="text-muted small">Справочник услуг: стоимость, длительность, создание и редактирование</div>
+        </div>
+    </div>
 
-<ul class="item-list">
-
-    @foreach (var item in Items)
+    <!-- Список услуг -->
+    @if (Items.Count == 0)
     {
-        bool isSelected = SelectedIdBreed == item.IdService;
-
-        <li @key="item.IdService"
-            class="item-card @(isSelected ? "selected" : "")"
-            @onclick="() => SelectItem(item)">
-            <strong>
-                @item.Name:
-                <p>Время @item.Time; Цена @item.Price; </p>
-            </strong>
-        </li>
+        <div class="empty-card mb-3">
+            Услуги пока не добавлены.
+        </div>
     }
-</ul>
+    else
+    {
+        <ul class="services-grid mb-3">
+            @foreach (var item in Items)
+            {
+                bool isSelected = SelectedServiceId == item.IdService;
 
-@if (SelectedItem is not null)
-{
-    <p>Выбрано: <b>@SelectedItem.Name</b> (ID: @SelectedItem.IdService)</p>
-}
+                <li @key="item.IdService"
+                    class="service-card @(isSelected ? "is-selected" : "")"
+                    @onclick="() => SelectItem(item)">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <strong class="service-name">@item.Name</strong>
+                        @if (isSelected)
+                        {
+                            <span class="badge bg-primary">Выбрано</span>
+                        }
+                    </div>
 
-<input type="text"
-       @bind="name"
-       @bind:event="oninput" />
-<input type="number"
-       @bind="Price"
-       @bind:event="oninput" />
-<input type="text"
-       @bind="Time"
-       @bind:event="oninput" />
+                    <div class="service-meta mt-2">
+                        <span class="meta-chip">@item.Price ₽</span>
+                        <span class="meta-chip">@item.Time мин</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
 
-<button @onclick="PostBreed">Сохранить</button>
-<button @onclick="DeleteBreed">Удалить</button>
+    <!-- Форма создания / редактирования -->
+    <div class="editor-card">
+        @if (SelectedItem is not null)
+        {
+            <div class="selected-banner mb-3">
+                Редактирование: <strong>@SelectedItem.Name</strong>
+                <span class="text-muted small">(ID: @SelectedItem.IdService)</span>
+            </div>
+        }
+        else
+        {
+            <div class="selected-banner selected-banner-new mb-3">
+                Новая услуга
+            </div>
+        }
 
+        <div class="row g-3 mb-3">
+            <div class="col-12">
+                <label for="serviceName" class="form-label fw-semibold small mb-1">Название услуги</label>
+                <input id="serviceName"
+                       type="text"
+                       class="form-control"
+                       placeholder="Например: Экспресс-линька, Комплекс..."
+                       @bind="name"
+                       @bind:event="oninput" />
+            </div>
 
+            <div class="col-6">
+                <label for="servicePrice" class="form-label fw-semibold small mb-1">Цена (₽)</label>
+                <input id="servicePrice"
+                       type="number"
+                       class="form-control"
+                       @bind="Price"
+                       @bind:event="oninput" />
+            </div>
 
+            <div class="col-6">
+                <label for="serviceTime" class="form-label fw-semibold small mb-1">Время (мин)</label>
+                <input id="serviceTime"
+                       type="number"
+                       class="form-control"
+                       @bind="Time"
+                       @bind:event="oninput" />
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            <div class="alert alert-danger py-2 small mb-3">@statusMessage</div>
+        }
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button"
+                    class="btn btn-primary flex-grow-1"
+                    disabled="@(isBusy || string.IsNullOrWhiteSpace(name))"
+                    @onclick="SaveService">
+                @(isBusy && currentAction == "save"
+                                ? "Сохранение..."
+                                : SelectedServiceId is not null ? "Сохранить изменения" : "Сохранить")
+            </button>
+
+            @if (SelectedServiceId is not null)
+            {
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        disabled="@isBusy"
+                        @onclick="ClearSelection">
+                    Сброс
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        disabled="@isBusy"
+                        @onclick="DeleteService">
+                    @(isBusy && currentAction == "delete" ? "Удаление..." : "Удалить")
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .services-page {
+        max-width: 720px;
+    }
+
+    .editor-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .services-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 10px;
+    }
+
+    .service-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+        .service-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+        }
+
+        .service-card:active {
+            transform: scale(0.99);
+        }
+
+        .service-card.is-selected {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+    .service-name {
+        font-size: 0.98rem;
+        color: #0f172a;
+    }
+
+    .service-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .meta-chip {
+        background: #f1f5f9;
+        color: #334155;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 0.76rem;
+        font-weight: 500;
+    }
+
+    .selected-banner {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e3a8a;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.88rem;
+    }
+
+    .selected-banner-new {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        color: #334155;
+    }
+
+    .empty-card {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 18px;
+        color: #64748b;
+        text-align: center;
+    }
+</style>
 
 @code {
-
     private List<Service> Items = new();
 
     private string name = "";
     private int Price = 0;
     private int Time = 0;
 
-    private int? SelectedIdBreed;
-    private Service? SelectedItem => Items.FirstOrDefault(x => x.IdService == SelectedIdBreed);
+    private string? statusMessage;
+    private bool isBusy;
+    private string? currentAction;
 
-
-
+    private int? SelectedServiceId;
+    private Service? SelectedItem => Items.FirstOrDefault(x => x.IdService == SelectedServiceId);
 
     private void SelectItem(Service item)
     {
-        SelectedIdBreed = SelectedIdBreed == item.IdService ? null : item.IdService;
-        if (SelectedIdBreed != null)
+        statusMessage = null;
+        if (SelectedServiceId == item.IdService)
         {
-            name = item.Name;
-            Price = item.Price;
-            Time = item.Time;
+            ClearSelection();
         }
         else
         {
-            name = "";
-            Price = 0;
-            Time = 0;
+            SelectedServiceId = item.IdService;
+            name = item.Name ?? "";
+            Price = item.Price;
+            Time = item.Time;
         }
     }
 
+    private void ClearSelection()
+    {
+        SelectedServiceId = null;
+        name = "";
+        Price = 0;
+        Time = 0;
+        statusMessage = null;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -82,78 +264,106 @@
 
     private async Task GetList()
     {
-        Items.Clear();
-
-        var l = await State.client.GetFromJsonAsync<List<Service>>($"api/Service");
-
-        foreach (var i in l)
+        try
         {
-            Items.Add(i);
+            var l = await State.client.GetFromJsonAsync<List<Service>>("api/Service");
+            Items = l ?? new List<Service>();
+        }
+        catch
+        {
+            statusMessage = "Не удалось загрузить список услуг.";
         }
     }
 
-    private async Task PostBreed()
+    private async Task SaveService()
     {
-        if (name != "")
+        var trimmedName = name.Trim();
+        if (string.IsNullOrWhiteSpace(trimmedName))
         {
-            if (SelectedIdBreed == null)
-            {
-                var r = await State.client.PostAsJsonAsync(
-                    $"api/Service",
-                    new
-                    {
-                        Name = this.name,
-                        AddTime = this.Time,
-                        Price = this.Price
-                    }
-                );
+            return;
+        }
 
+        isBusy = true;
+        currentAction = "save";
+        statusMessage = null;
+
+        try
+        {
+            var payload = new
+            {
+                Name = trimmedName,
+                AddTime = this.Time,
+                Price = this.Price
+            };
+
+            if (SelectedServiceId is null)
+            {
+                var r = await State.client.PostAsJsonAsync("api/Service", payload);
                 if (r.IsSuccessStatusCode)
                 {
+                    ClearSelection();
                     await GetList();
+                    return;
                 }
+
+                statusMessage = "Не удалось добавить услугу.";
             }
             else
             {
-                var r = await State.client.PatchAsJsonAsync(
-                    $"api/Service/{SelectedIdBreed}",
-                    new
-                    {
-                        Name = this.name,
-                        AddTime = this.Time,
-                        Price = this.Price
-                    }
-                );
-
+                var r = await State.client.PatchAsJsonAsync($"api/Service/{SelectedServiceId}", payload);
                 if (r.IsSuccessStatusCode)
                 {
                     await GetList();
+                    return;
                 }
+
+                statusMessage = "Не удалось обновить услугу.";
             }
-
-
+        }
+        catch
+        {
+            statusMessage = "Ошибка при сохранении, попробуйте позже.";
+        }
+        finally
+        {
+            isBusy = false;
+            currentAction = null;
         }
     }
-    private async Task DeleteBreed()
+
+    private async Task DeleteService()
     {
-        if (SelectedIdBreed != null)
+        if (SelectedServiceId is null)
         {
-            var r = await State.client.DeleteAsync(
-                $"api/Service/{SelectedIdBreed}"
-            );
+            return;
+        }
+
+        isBusy = true;
+        currentAction = "delete";
+        statusMessage = null;
+
+        try
+        {
+            var targetId = SelectedServiceId.Value;
+            var r = await State.client.DeleteAsync($"api/Service/{targetId}");
 
             if (r.IsSuccessStatusCode)
             {
-                Service tp = Items.FirstOrDefault(i => i.IdService == SelectedIdBreed);
-
-                Items.Remove(tp);
-
-                SelectedIdBreed = null;
-
-                name = "";
-                Price = 0;
-                Time = 0;
+                Items.RemoveAll(i => i.IdService == targetId);
+                ClearSelection();
+                return;
             }
+
+            statusMessage = "Не удалось удалить услугу.";
+        }
+        catch
+        {
+            statusMessage = "Ошибка при удалении, попробуйте позже.";
+        }
+        finally
+        {
+            isBusy = false;
+            currentAction = null;
         }
     }
 }

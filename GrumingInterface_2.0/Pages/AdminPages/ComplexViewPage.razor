@@ -1,45 +1,176 @@
 ﻿@page "/ComplexView"
 
-<h3>Просмотр комплекса услуг</h3>
+<PageTitle>Просмотр комплекса услуг</PageTitle>
 
-<ul class="item-list">
+<div class="complex-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="qwe mb-0">Просмотр комплекса услуг</h3>
+            <div class="text-muted small">Готовые комплексы услуг и входящие в них процедуры</div>
+        </div>
+        <button type="button"
+                class="btn btn-primary btn-sm"
+                @onclick="AddComplex">
+            + Добавить
+        </button>
+    </div>
 
-    @foreach (var item in list)
+    @if (list.Count == 0)
     {
-
-        <li @key="item.Name"
-            class="item-card">
-
-            <strong>@item.Name</strong>
-
-            @foreach (var i in item.IdServices)
+        <div class="empty-card mb-3">
+            Комплексы услуг пока не добавлены. Нажмите «Добавить», чтобы создать первый комплекс.
+        </div>
+    }
+    else
+    {
+        <ul class="complex-grid mb-4">
+            @foreach (var item in list)
             {
-                <p>@i.Name </p>
+                var services = item.IdServices?.ToList() ?? new List<Service>();
+
+                <li @key="item.Name" class="complex-card">
+                    <div class="complex-card-header">
+                        <strong class="complex-title">@item.Name</strong>
+                        <span class="services-count">@services.Count услуг</span>
+                    </div>
+
+                    @if (services.Count > 0)
+                    {
+                        <div class="service-tags">
+                            @foreach (var srv in services)
+                            {
+                                <span class="service-tag">@srv.Name</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted small mb-3">Услуги не указаны</div>
+                    }
+
+                    <div class="complex-card-footer">
+                        <button type="button"
+                                class="btn btn-outline-primary btn-sm w-100"
+                                @onclick="() => Change(item)">
+                            Изменить
+                        </button>
+                    </div>
+                </li>
             }
-
-            <button @onclick="() => Change(item)">Изменить</button>
-
-        </li>
+        </ul>
     }
 
+    <div class="complex-footer-card">
+        <button type="button"
+                class="btn btn-primary w-100"
+                @onclick="AddComplex">
+            Добавить комплекс
+        </button>
+    </div>
+</div>
 
-</ul>
+<style>
+    .complex-page {
+        max-width: 780px;
+    }
 
+    .complex-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 12px;
+    }
 
-<button onclick=@AddComplex>Добавить</button>
+    .complex-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
 
+        .complex-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+        }
+
+    .complex-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .complex-title {
+        font-size: 1rem;
+        color: #0f172a;
+    }
+
+    .services-count {
+        flex-shrink: 0;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-radius: 999px;
+        padding: 2px 8px;
+        font-size: 0.74rem;
+        font-weight: 600;
+    }
+
+    .service-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .service-tag {
+        background: #f1f5f9;
+        color: #334155;
+        border-radius: 8px;
+        padding: 4px 8px;
+        font-size: 0.8rem;
+        line-height: 1.25;
+    }
+
+    .complex-card-footer {
+        margin-top: auto;
+    }
+
+    .complex-footer-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .empty-card {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 18px;
+        color: #64748b;
+        text-align: center;
+    }
+</style>
 
 @code {
-    private List<Complex> list=new();
+    private List<Complex> list = new();
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        list = State.allcomplex;
+        list = State.allcomplex ?? new List<Complex>();
     }
 
     private void Change(Complex cp)
     {
-
+        // Если редактирование идёт через ComplexAdd, подключите сюда передачу выбранного комплекса
     }
 
     private void AddComplex()

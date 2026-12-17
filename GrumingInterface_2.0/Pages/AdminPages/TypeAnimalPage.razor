@@ -3,51 +3,200 @@
 
 <PageTitle>Виды животных</PageTitle>
 
-<h1 class="qwe">Виды животных</h1>
+<div class="animal-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="qwe h3 mb-0">Виды животных</h1>
+            <div class="text-muted small">Справочник видов животных: поиск, создание, изменение и удаление</div>
+        </div>
+    </div>
 
-<input id="Filter"
-       type="text"
-       @bind="fil"
-       @bind:event="oninput"
-       @bind:after="Filter" />
+    <!-- Поиск -->
+    <div class="filter-card mb-3">
+        <label for="Filter" class="form-label small fw-semibold mb-1">Поиск по названию</label>
+        <input id="Filter"
+               type="text"
+               class="form-control form-control-sm"
+               placeholder="Например: Кошки, Собаки..."
+               @bind="fil"
+               @bind:event="oninput"
+               @bind:after="Filter" />
+    </div>
 
-<ul class="item-list">
-
-    @foreach (var item in Items)
+    <!-- Список видов -->
+    @if (Items.Count == 0)
     {
-        bool isSelected = SelectedIdType == item.IdType;
-
-        <li @key="item.IdType"
-            class="item-card @(isSelected ? "selected" : "")"
-            @onclick="() => SelectItem(item)">
-            <strong>@item.Name</strong>
-        </li>
+        <div class="empty-card mb-3">
+            Виды животных не найдены.
+        </div>
     }
-</ul>
+    else
+    {
+        <ul class="animals-grid mb-3">
+            @foreach (var item in Items)
+            {
+                bool isSelected = SelectedIdType == item.IdType;
 
-@if (SelectedItem is not null)
-{
-    <p>Выбрано: <b>@SelectedItem.Name</b> (ID: @SelectedItem.IdType)</p>
-}
+                <li @key="item.IdType"
+                    class="animal-card @(isSelected ? "is-selected" : "")"
+                    @onclick="() => SelectItem(item)">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <strong class="animal-name">@item.Name</strong>
+                        @if (isSelected)
+                        {
+                            <span class="badge bg-primary">Выбрано</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
 
-<input id="animalName"
-       type="text"
-       @bind="name"
-       @bind:event="oninput" />
+    <!-- Форма создания / редактирования и действия -->
+    <div class="editor-card">
+        @if (SelectedItem is not null)
+        {
+            <div class="selected-banner mb-3">
+                Редактирование: <strong>@SelectedItem.Name</strong>
+                <span class="text-muted small">(ID: @SelectedItem.IdType)</span>
+            </div>
+        }
+        else
+        {
+            <div class="selected-banner selected-banner-new mb-3">
+                Новый вид животного
+            </div>
+        }
 
+        <div class="mb-3">
+            <label for="animalName" class="form-label fw-semibold small">Название вида</label>
+            <input id="animalName"
+                   type="text"
+                   class="form-control"
+                   placeholder="Введите название вида..."
+                   @bind="name"
+                   @bind:event="oninput" />
+        </div>
 
+        @if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            <div class="alert alert-danger py-2 small mb-3">@statusMessage</div>
+        }
 
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button"
+                    class="btn btn-primary flex-grow-1"
+                    disabled="@(isBusy || string.IsNullOrWhiteSpace(name))"
+                    @onclick="PostAnimal">
+                @(isBusy && currentAction == "save"
+                                ? "Сохранение..."
+                                : SelectedIdType is not null ? "Сохранить изменения" : "Сохранить")
+            </button>
 
-<button @onclick="PostAnimal">Сохранить</button>
-<button @onclick="DeleteAnimal">Удалить</button>
+            @if (SelectedIdType is not null)
+            {
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        disabled="@isBusy"
+                        @onclick="ClearSelection">
+                    Сброс
+                </button>
 
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        disabled="@isBusy"
+                        @onclick="DeleteAnimal">
+                    @(isBusy && currentAction == "delete" ? "Удаление..." : "Удалить")
+                </button>
+            }
+        </div>
+    </div>
+</div>
 
+<style>
+    .animal-page {
+        max-width: 720px;
+    }
 
+    .filter-card,
+    .editor-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .animals-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 10px;
+    }
+
+    .animal-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+        .animal-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+        }
+
+        .animal-card:active {
+            transform: scale(0.99);
+        }
+
+        .animal-card.is-selected {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+    .animal-name {
+        font-size: 0.98rem;
+        color: #0f172a;
+    }
+
+    .selected-banner {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e3a8a;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.88rem;
+    }
+
+    .selected-banner-new {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        color: #334155;
+    }
+
+    .empty-card {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 18px;
+        color: #64748b;
+        text-align: center;
+    }
+</style>
 
 @code {
-
     private string name = "";
     private string fil = "";
+    private string? statusMessage;
+    private bool isBusy;
+    private string? currentAction;
 
     private int? SelectedIdType;
     private TypeAnimal? SelectedItem => Items.FirstOrDefault(x => x.IdType == SelectedIdType);
@@ -64,20 +213,31 @@
         else
         {
             Items = AllItems
-                .Where(i => i.Name != null && i.Name.Contains(fil, StringComparison.OrdinalIgnoreCase))
+                .Where(i => i.Name != null && i.Name.Contains(fil.Trim(), StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
     }
 
     private void SelectItem(TypeAnimal item)
     {
-        SelectedIdType = SelectedIdType == item.IdType ? null : item.IdType;
-        if (SelectedIdType != null)
-            name = item.Name;
+        statusMessage = null;
+        if (SelectedIdType == item.IdType)
+        {
+            ClearSelection();
+        }
         else
-            name = "";
+        {
+            SelectedIdType = item.IdType;
+            name = item.Name ?? "";
+        }
     }
 
+    private void ClearSelection()
+    {
+        SelectedIdType = null;
+        name = "";
+        statusMessage = null;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -86,79 +246,109 @@
 
     private async Task GetList()
     {
-        AllItems.Clear();
-
-        var l = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
-
-        foreach (var i in l)
+        try
         {
-            AllItems.Add(i);
+            var l = await State.client.GetFromJsonAsync<List<TypeAnimal>>("api/Type");
+            AllItems = l ?? new List<TypeAnimal>();
+            Filter();
         }
-
-        Items = AllItems;
+        catch
+        {
+            statusMessage = "Не удалось загрузить список видов животных.";
+        }
     }
 
     private async Task PostAnimal()
     {
-        if (name != "")
+        var trimmedName = name.Trim();
+        if (string.IsNullOrWhiteSpace(trimmedName))
         {
-            if (SelectedIdType != null)
-            {
+            return;
+        }
 
+        isBusy = true;
+        currentAction = "save";
+        statusMessage = null;
+
+        try
+        {
+            if (SelectedIdType is not null)
+            {
                 var r = await State.client.PatchAsJsonAsync(
                     $"api/Type/{SelectedIdType}",
-                    new
-                    {
-                        Name = this.name
-                    }
+                    new { Name = trimmedName }
                 );
-
 
                 if (r.IsSuccessStatusCode)
                 {
                     await GetList();
+                    return;
                 }
+
+                statusMessage = "Не удалось обновить вид животного.";
             }
             else
             {
                 var r = await State.client.PostAsJsonAsync(
-                    $"api/Type",
-                    new
-                    {
-                        Name = this.name
-                    }
+                    "api/Type",
+                    new { Name = trimmedName }
                 );
 
                 if (r.IsSuccessStatusCode)
                 {
-                    // TypeAnimal tp = new();
-                    // tp.Name = name;
-
-                    // Items.Add(tp);
-
+                    name = "";
                     await GetList();
+                    return;
                 }
+
+                statusMessage = "Не удалось добавить вид животного.";
             }
         }
+        catch
+        {
+            statusMessage = "Ошибка при сохранении, попробуйте позже.";
+        }
+        finally
+        {
+            isBusy = false;
+            currentAction = null;
+        }
     }
+
     private async Task DeleteAnimal()
     {
-        if (SelectedIdType != null)
+        if (SelectedIdType is null)
         {
-            var r = await State.client.DeleteAsync(
-                $"api/Type/{SelectedIdType}"
-            );
+            return;
+        }
+
+        isBusy = true;
+        currentAction = "delete";
+        statusMessage = null;
+
+        try
+        {
+            var targetId = SelectedIdType.Value;
+            var r = await State.client.DeleteAsync($"api/Type/{targetId}");
 
             if (r.IsSuccessStatusCode)
             {
-                TypeAnimal tp = Items.FirstOrDefault(i => i.IdType==SelectedIdType);
-
-                Items.Remove(tp);
-
-                name = "";
-
-                SelectedIdType = null;
+                AllItems.RemoveAll(i => i.IdType == targetId);
+                Items.RemoveAll(i => i.IdType == targetId);
+                ClearSelection();
+                return;
             }
+
+            statusMessage = "Не удалось удалить вид животного.";
+        }
+        catch
+        {
+            statusMessage = "Ошибка при удалении, попробуйте позже.";
+        }
+        finally
+        {
+            isBusy = false;
+            currentAction = null;
         }
     }
 }

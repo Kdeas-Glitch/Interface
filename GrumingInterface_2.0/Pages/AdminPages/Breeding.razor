@@ -2,77 +2,273 @@
 
 <PageTitle>Породы животных</PageTitle>
 
-<h1 class="qwe">Породы животных</h1>
+<div class="breed-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="qwe h3 mb-0">Породы животных</h1>
+            <div class="text-muted small">Справочник пород: поиск, наценка, доп. время и привязка к виду животного</div>
+        </div>
+    </div>
 
-<input id="Filter"
-       type="text"
-       @bind="fil"
-       @bind:event="oninput"
-       @bind:after="Filter" />
+    <!-- Поиск -->
+    <div class="filter-card mb-3">
+        <label for="Filter" class="form-label small fw-semibold mb-1">Поиск по названию породы</label>
+        <input id="Filter"
+               type="text"
+               class="form-control form-control-sm"
+               placeholder="Например: Шпиц, Мейн-кун..."
+               @bind="fil"
+               @bind:event="oninput"
+               @bind:after="Filter" />
+    </div>
 
-<ul class="item-list">
-
-    @foreach (var item in Items)
+    <!-- Список пород -->
+    @if (Items.Count == 0)
     {
-        bool isSelected = SelectedIdBreed == item.IdBreed;
-
-        <li @key="item.IdBreed"
-            class="item-card @(isSelected ? "selected" : "")"
-            @onclick="() => SelectItem(item)">
-            <strong>@item.Name </strong>
-        </li>
+        <div class="empty-card mb-3">
+            Породы не найдены.
+        </div>
     }
-</ul>
+    else
+    {
+        <ul class="breeds-grid mb-3">
+            @foreach (var item in Items)
+            {
+                bool isSelected = SelectedIdBreed == item.IdBreed;
+                var typeName = types.FirstOrDefault(t => t.IdType == item.IdType)?.Name;
 
-@if (SelectedItem is not null)
-{
-    <p>Выбрано: <b>@SelectedItem.Name</b> (ID: @SelectedItem.IdBreed)</p>
-}
+                <li @key="item.IdBreed"
+                    class="breed-card @(isSelected ? "is-selected" : "")"
+                    @onclick="() => SelectItem(item)">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <strong class="breed-name">@item.Name</strong>
+                            @if (!string.IsNullOrWhiteSpace(typeName))
+                            {
+                                <div class="breed-type">@typeName</div>
+                            }
+                        </div>
+                        @if (isSelected)
+                        {
+                            <span class="badge bg-primary">Выбрано</span>
+                        }
+                    </div>
 
-<input type="text"
-       @bind="name"
-       @bind:event="oninput" />
-<input type="number"
-       @bind="MarkUp"
-       @bind:event="oninput" />
-<input type="number"
-       @bind="TimeUp"
-       @bind:event="oninput" />
+                    <div class="breed-meta mt-2">
+                        <span class="meta-chip">+@item.Markup ₽</span>
+                        <span class="meta-chip">+@item.AddTime мин</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
 
-<AutocompleteInput TItem="TypeAnimal"
-                   Items="@types"
-                   NameSelector="@(b => b.Name)"
-                   @bind-SelectedItem="selectedType"
-                   Placeholder="Введите название животного..." />
+    <!-- Форма создания / редактирования -->
+    <div class="editor-card">
+        @if (SelectedItem is not null)
+        {
+            <div class="selected-banner mb-3">
+                Редактирование: <strong>@SelectedItem.Name</strong>
+                <span class="text-muted small">(ID: @SelectedItem.IdBreed)</span>
+            </div>
+        }
+        else
+        {
+            <div class="selected-banner selected-banner-new mb-3">
+                Новая порода
+            </div>
+        }
 
+        <div class="row g-3 mb-3">
+            <div class="col-12">
+                <label for="breedName" class="form-label fw-semibold small mb-1">Название породы</label>
+                <input id="breedName"
+                       type="text"
+                       class="form-control"
+                       placeholder="Введите название породы..."
+                       @bind="name"
+                       @bind:event="oninput" />
+            </div>
 
+            <div class="col-6">
+                <label for="breedMarkUp" class="form-label fw-semibold small mb-1">Наценка (₽)</label>
+                <input id="breedMarkUp"
+                       type="number"
+                       class="form-control"
+                       @bind="MarkUp"
+                       @bind:event="oninput" />
+            </div>
 
-<button @onclick="PostBreed">Сохранить</button>
-<button @onclick="DeleteBreed">Удалить</button>
+            <div class="col-6">
+                <label for="breedTimeUp" class="form-label fw-semibold small mb-1">Доп. время (мин)</label>
+                <input id="breedTimeUp"
+                       type="number"
+                       class="form-control"
+                       @bind="TimeUp"
+                       @bind:event="oninput" />
+            </div>
 
+            <div class="col-12">
+                <label class="form-label fw-semibold small mb-1">Вид животного</label>
+                <AutocompleteInput TItem="TypeAnimal"
+                                   Items="@types"
+                                   NameSelector="@(b => b.Name)"
+                                   @bind-SelectedItem="selectedType"
+                                   Placeholder="Введите название животного..." />
+            </div>
+        </div>
 
+        @if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            <div class="alert alert-danger py-2 small mb-3">@statusMessage</div>
+        }
 
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button"
+                    class="btn btn-primary flex-grow-1"
+                    disabled="@(isBusy || string.IsNullOrWhiteSpace(name))"
+                    @onclick="PostBreed">
+                @(isBusy && currentAction == "save"
+                                ? "Сохранение..."
+                                : SelectedIdBreed is not null ? "Сохранить изменения" : "Сохранить")
+            </button>
+
+            @if (SelectedIdBreed is not null)
+            {
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        disabled="@isBusy"
+                        @onclick="ClearSelection">
+                    Сброс
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        disabled="@isBusy"
+                        @onclick="DeleteBreed">
+                    @(isBusy && currentAction == "delete" ? "Удаление..." : "Удалить")
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .breed-page {
+        max-width: 720px;
+    }
+
+    .filter-card,
+    .editor-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .breeds-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 10px;
+    }
+
+    .breed-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+        .breed-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+        }
+
+        .breed-card:active {
+            transform: scale(0.99);
+        }
+
+        .breed-card.is-selected {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+    .breed-name {
+        font-size: 0.98rem;
+        color: #0f172a;
+    }
+
+    .breed-type {
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .breed-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .meta-chip {
+        background: #f1f5f9;
+        color: #334155;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 0.76rem;
+        font-weight: 500;
+    }
+
+    .selected-banner {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e3a8a;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.88rem;
+    }
+
+    .selected-banner-new {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        color: #334155;
+    }
+
+    .empty-card {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 18px;
+        color: #64748b;
+        text-align: center;
+    }
+</style>
 
 @code {
-
     private List<Breed> Items = new();
-
     private List<Breed> AllItems = new();
-
     private List<TypeAnimal> types = new();
 
     private TypeAnimal? selectedType = null;
-
     private string name = "";
-
     private string fil = "";
-
     private int MarkUp = 0;
     private int TimeUp = 0;
 
+    private string? statusMessage;
+    private bool isBusy;
+    private string? currentAction;
+
     private int? SelectedIdBreed;
     private Breed? SelectedItem => Items.FirstOrDefault(x => x.IdBreed == SelectedIdBreed);
-
 
     private void Filter()
     {
@@ -83,124 +279,158 @@
         else
         {
             Items = AllItems
-                .Where(i => i.Name != null && i.Name.Contains(fil, StringComparison.OrdinalIgnoreCase))
+                .Where(i => i.Name != null && i.Name.Contains(fil.Trim(), StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
     }
 
     private void SelectItem(Breed item)
     {
-        SelectedIdBreed = SelectedIdBreed == item.IdBreed ? null : item.IdBreed;
-
-        if (SelectedIdBreed != null){
-            name = item.Name;
-            MarkUp = item.Markup;
-
-            selectedType = types.FirstOrDefault(i => i.IdType == item.IdType);
-
-            TimeUp = item.AddTime;
+        statusMessage = null;
+        if (SelectedIdBreed == item.IdBreed)
+        {
+            ClearSelection();
         }
-        else{
-            name = "";
-            MarkUp = 0;
-            TimeUp = 0;
-            selectedType = null;
+        else
+        {
+            SelectedIdBreed = item.IdBreed;
+            name = item.Name ?? "";
+            MarkUp = item.Markup;
+            TimeUp = item.AddTime;
+            selectedType = types.FirstOrDefault(i => i.IdType == item.IdType);
         }
     }
 
+    private void ClearSelection()
+    {
+        SelectedIdBreed = null;
+        name = "";
+        MarkUp = 0;
+        TimeUp = 0;
+        selectedType = null;
+        statusMessage = null;
+    }
 
     protected override async Task OnInitializedAsync()
     {
         await GetList();
-
     }
 
     private async Task GetList()
     {
-        types.Clear();
-
-        AllItems.Clear();
-
-        var l = await State.client.GetFromJsonAsync<List<Breed>>($"api/Breed");
-
-        foreach (var i in l)
+        try
         {
-            AllItems.Add(i);
+            var l = await State.client.GetFromJsonAsync<List<Breed>>("api/Breed");
+            AllItems = l ?? new List<Breed>();
+
+            var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>("api/Type");
+            types = t ?? new List<TypeAnimal>();
+
+            Filter();
         }
-        Items = AllItems;
-
-        var t = await State.client.GetFromJsonAsync<List<TypeAnimal>>($"api/Type");
-
-        foreach(var i in t)
+        catch
         {
-            types.Add(i);
+            statusMessage = "Не удалось загрузить данные.";
         }
     }
 
     private async Task PostBreed()
     {
-        if (name != "")
+        var trimmedName = name.Trim();
+        if (string.IsNullOrWhiteSpace(trimmedName))
         {
-            if (SelectedIdBreed == null)
-            {
-                var r = await State.client.PostAsJsonAsync(
-                    $"api/Breed",
-                    new
-                    {
-                        Name = this.name,
-                        AddTime = this.TimeUp,
-                        MarkUp = this.MarkUp,
-                        idType = this.selectedType.IdType
-                    }
-                );
+            return;
+        }
 
+        if (selectedType is null)
+        {
+            statusMessage = "Выберите вид животного.";
+            return;
+        }
+
+        isBusy = true;
+        currentAction = "save";
+        statusMessage = null;
+
+        try
+        {
+            var payload = new
+            {
+                Name = trimmedName,
+                AddTime = this.TimeUp,
+                MarkUp = this.MarkUp,
+                idType = this.selectedType.IdType
+            };
+
+            if (SelectedIdBreed is null)
+            {
+                var r = await State.client.PostAsJsonAsync("api/Breed", payload);
                 if (r.IsSuccessStatusCode)
                 {
+                    ClearSelection();
                     await GetList();
+                    return;
                 }
+
+                statusMessage = "Не удалось добавить породу.";
             }
             else
             {
-                var r = await State.client.PatchAsJsonAsync(
-                    $"api/Breed/{SelectedIdBreed}",
-                    new
-                    {
-                        Name = this.name,
-                        AddTime = this.TimeUp,
-                        MarkUp = this.MarkUp,
-                        idType = this.selectedType.IdType
-                    }
-                );
-
+                var r = await State.client.PatchAsJsonAsync($"api/Breed/{SelectedIdBreed}", payload);
                 if (r.IsSuccessStatusCode)
                 {
                     await GetList();
+                    return;
                 }
+
+                statusMessage = "Не удалось обновить породу.";
             }
-
-
+        }
+        catch
+        {
+            statusMessage = "Ошибка при сохранении, попробуйте позже.";
+        }
+        finally
+        {
+            isBusy = false;
+            currentAction = null;
         }
     }
+
     private async Task DeleteBreed()
     {
-        if (SelectedIdBreed != null)
+        if (SelectedIdBreed is null)
         {
-            var r = await State.client.DeleteAsync(
-                $"api/Breed/{SelectedIdBreed}"
-            );
+            return;
+        }
+
+        isBusy = true;
+        currentAction = "delete";
+        statusMessage = null;
+
+        try
+        {
+            var targetId = SelectedIdBreed.Value;
+            var r = await State.client.DeleteAsync($"api/Breed/{targetId}");
 
             if (r.IsSuccessStatusCode)
             {
-                Breed tp = Items.FirstOrDefault(i => i.IdBreed == SelectedIdBreed);
-
-                Items.Remove(tp);
-
-                SelectedIdBreed = null;
-
-                name = "";
-                MarkUp = 0;
-                TimeUp = 0;
+                AllItems.RemoveAll(i => i.IdBreed == targetId);
+                Items.RemoveAll(i => i.IdBreed == targetId);
+                ClearSelection();
+                return;
             }
+
+            statusMessage = "Не удалось удалить породу.";
+        }
+        catch
+        {
+            statusMessage = "Ошибка при удалении, попробуйте позже.";
+        }
+        finally
+        {
+            isBusy = false;
+            currentAction = null;
         }
     }
 }
