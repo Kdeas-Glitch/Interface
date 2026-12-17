@@ -7,6 +7,9 @@ namespace GrumingInterface_2._0
 {
     public class AppState
     {
+
+#pragma warning disable CS8601 // Возможно, назначение-ссылка, допускающее значение NULL.
+#pragma warning disable CS8602 // Разыменование вероятной пустой ссылки.
         private bool _initialized;
 
         public bool reg = false;
@@ -111,6 +114,7 @@ namespace GrumingInterface_2._0
                 {
                     var ans = await r.Content.ReadFromJsonAsync<AuthR>();
 
+
                     User.Role = ans.Role;
 
                     User.Clientid = ans.IdClient;
@@ -132,7 +136,8 @@ namespace GrumingInterface_2._0
                 await js.InvokeVoidAsync("console.error", "Сбой:", ex.Message);
             }
         }
-
+#pragma warning restore CS8602 // Разыменование вероятной пустой ссылки.
+#pragma warning restore CS8601 // Возможно, назначение-ссылка, допускающее значение NULL.
         public event Action? OnChange;
 
 

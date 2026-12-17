@@ -1,59 +1,248 @@
 ﻿@page "/Booking"
 
-<h3>Запись на Процедуры</h3>
+<div class="booking-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-0">Запись на Процедуры</h3>
+            <div class="text-muted small">Выберите комплекс услуг, питомца и оставьте комментарий</div>
+        </div>
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                @onclick="Back">
+            Назад
+        </button>
+    </div>
 
-<ul class="item-list">
-    @foreach (var item in State.allcomplex)
-    {
-        var isSelected = cp?.IdComp == item.IdComp;
-        <li @key="item.IdComp"
-            class="item-card @(isSelected ? "selected border-primary" : "")"
-            style="cursor: pointer;"
-            @onclick="() => SelectComplex(item)">
-            <strong>@item.Name</strong>
-
-            @foreach (var service in item.IdServices)
+    <!-- Выбор комплекса -->
+    <section class="booking-section mb-4">
+        <div class="section-header">
+            <h6 class="mb-0">1. Комплекс услуг</h6>
+            @if (cp is not null)
             {
-                <p class="mb-0">@service.Name</p>
+                <span class="selected-badge">@cp.Name</span>
             }
-        </li>
-    }
-</ul>
+        </div>
 
-<ul class="item-list">
-    @foreach (var pet in State.allpets)
-    {
-        var isSelected = ClientP?.IdPet == pet.IdPet;
-        <li @key="pet.IdPet"
-            class="item-card @(isSelected ? "selected border-primary" : "")"
-            style="cursor: pointer;"
-            @onclick="() => SelectPet(pet)">
-            <strong>@pet.Name</strong>
-        </li>
-    }
-</ul>
+        @if (State.allcomplex.Count == 0)
+        {
+            <div class="empty-box">Список комплексов пуст.</div>
+        }
+        else
+        {
+            <ul class="cards-grid">
+                @foreach (var item in State.allcomplex)
+                {
+                    var isSelected = cp?.IdComp == item.IdComp;
+                    <li @key="item.IdComp"
+                        class="selectable-card @(isSelected ? "is-selected" : "")"
+                        @onclick="() => SelectComplex(item)">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <strong class="card-title">@item.Name</strong>
+                            @if (isSelected)
+                            {
+                                <span class="badge bg-primary">Выбрано</span>
+                            }
+                        </div>
 
+                        @if (item.IdServices.Any())
+                        {
+                            <div class="service-chips mt-2">
+                                @foreach (var service in item.IdServices)
+                                {
+                                    <span class="service-chip">@service.Name</span>
+                                }
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 
+    <!-- Выбор питомца -->
+    <section class="booking-section mb-4">
+        <div class="section-header">
+            <h6 class="mb-0">2. Питомец</h6>
+            @if (ClientP is not null)
+            {
+                <span class="selected-badge">@ClientP.Name</span>
+            }
+        </div>
 
-<div class="mb-3">
-    <label class="form-label">Комментарий</label>
-    <input type="text"
-           class="form-control"
-           placeholder="Пожелания или комментарий..."
-           @bind="comm" />
+        @if (State.allpets.Count == 0)
+        {
+            <div class="empty-box">У вас пока нет добавленных питомцев.</div>
+        }
+        else
+        {
+            <ul class="pets-grid">
+                @foreach (var pet in State.allpets)
+                {
+                    var isSelected = ClientP?.IdPet == pet.IdPet;
+                    var breedName = pet.IdBreedNavigation?.Name;
+                    <li @key="pet.IdPet"
+                        class="selectable-card @(isSelected ? "is-selected" : "")"
+                        @onclick="() => SelectPet(pet)">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                <strong class="card-title">@pet.Name</strong>
+                                @if (!string.IsNullOrWhiteSpace(breedName))
+                                {
+                                    <div class="card-sub">@breedName</div>
+                                }
+                            </div>
+                            @if (isSelected)
+                            {
+                                <span class="badge bg-primary">Выбрано</span>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <!-- Комментарий и кнопки -->
+    <div class="booking-footer-card">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Комментарий</label>
+            <input type="text"
+                   class="form-control"
+                   placeholder="Пожелания или комментарий..."
+                   @bind="comm" />
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    disabled="@isSubmitting"
+                    @onclick="Back">
+                Назад
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary flex-grow-1"
+                    disabled="@isSubmitting"
+                    @onclick="CreateBooking">
+                @(isSubmitting ? "Отправка..." : "Записаться")
+            </button>
+        </div>
+    </div>
 </div>
 
+<style>
+    .booking-page {
+        max-width: 720px;
+    }
 
-<button onclick=@CreateBooking>Записаться</button>
-<button onclick=@Back>Назад</button>
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .selected-badge {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 999px;
+        padding: 2px 10px;
+    }
+
+    .cards-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 10px;
+    }
+
+    .pets-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 10px;
+    }
+
+    .selectable-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+        .selectable-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+        }
+
+        .selectable-card:active {
+            transform: scale(0.99);
+        }
+
+        .selectable-card.is-selected {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+    .card-title {
+        font-size: 0.98rem;
+        color: #0f172a;
+    }
+
+    .card-sub {
+        font-size: 0.82rem;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .service-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .service-chip {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 0.78rem;
+    }
+
+    .booking-footer-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .empty-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 14px;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+</style>
 
 @code {
     private string comm = "";
-
     private Complex? cp = null;
-
     private ClientPet? ClientP = null;
-
     private bool isSubmitting;
 
     private void Back()
@@ -83,13 +272,6 @@
 
         try
         {
-            var request = new
-            {
-                ComplexId = cp.IdComp,
-                ClientPetId = ClientP.IdPet,
-                Comment = comm.Trim()
-            };
-
             var r = await State.client.PostAsJsonAsync(
                 "api/Order",
                 new
@@ -102,17 +284,20 @@
 
             if (r.IsSuccessStatusCode)
             {
-                State.SetError("Вы записанны");
+                State.SetError("Вы записаны");
                 NavManager.NavigateTo("MainClient");
                 return;
             }
-        }
-        catch (Exception ex)
-        {
-            State.SetError($"Ошибка при записи попробуйте, позже");
-        }
-        isSubmitting = false;
-        NavManager.NavigateTo("MainClient");
 
+            State.SetError("Не удалось оформить запись");
+        }
+        catch
+        {
+            State.SetError("Ошибка при записи, попробуйте позже");
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
     }
 }
