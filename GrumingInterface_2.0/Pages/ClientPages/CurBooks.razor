@@ -254,9 +254,8 @@
 
     private static string GetStatusText(History h)
     {
-        // Если у History или OrderClient есть свойство статуса (например, Status / StateName),
-        // подставьте его сюда. По умолчанию используем Comment, если он содержит статус.
-        return h.Comment ?? "В обработке";
+
+        return h.Status ?? "В обработке";
     }
 
     private static string? GetDisplayTime(History h)
