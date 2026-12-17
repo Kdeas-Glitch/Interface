@@ -363,9 +363,9 @@
 
         try
         {
-            var response = await State.client.PostAsJsonAsync(
-                "api/History/confirm",
-                new { ph = item }
+            var response = await State.client.PostAsync(
+                $"api/History/{item.IdHistory}/confirm",
+                content: null
             );
 
             if (response.IsSuccessStatusCode)
