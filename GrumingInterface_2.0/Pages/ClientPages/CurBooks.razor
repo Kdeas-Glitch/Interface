@@ -1,0 +1,397 @@
+﻿@page "/CurBooks"
+
+<div class="curbooks-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-0">Мои записи</h3>
+            <div class="text-muted small">Подтверждение назначенного времени или запрос на подбор нового времени</div>
+        </div>
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                @onclick="GoBack">
+            Назад
+        </button>
+    </div>
+
+    @if (clientHistories.Count == 0)
+    {
+        <div class="empty-card">
+            У вас пока нет записей в истории.
+        </div>
+    }
+    else
+    {
+        <ul class="books-list">
+            @foreach (var item in clientHistories)
+            {
+                var statusText = GetStatusText(item);
+                var isTimeSelected = string.Equals(statusText.Trim(), "Выбранно время", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(statusText.Trim(), "Выбрано время", StringComparison.OrdinalIgnoreCase);
+
+                var petName = item.IdOrderNavigation?.IdPetNavigation?.Name ?? "Питомец не указан";
+
+                var breedName = item.IdOrderNavigation?.IdPetNavigation?.IdBreedNavigation?.Name;
+
+                var complexName = item.IdOrderNavigation?.IdCompNavigation?.Name ?? "Комплекс не указан";
+
+                var displayTime = GetDisplayTime(item);
+
+                var isRejectFormOpen = rejectingHistoryId == item.IdHistory;
+
+                <li @key="item.IdHistory" class="book-card">
+                    <div class="book-top">
+                        <div>
+                            <div class="book-pet">
+                                <strong>@petName</strong>
+                                @if (!string.IsNullOrWhiteSpace(breedName))
+                                {
+                                    <span class="text-muted">(@breedName)</span>
+                                }
+                            </div>
+                            <div class="book-complex">Комплекс: <strong>@complexName</strong></div>
+                        </div>
+
+                        <span class="status-badge @(isTimeSelected ? "status-pending" : "status-default")">
+                            @statusText
+                        </span>
+                    </div>
+
+                    <div class="book-datetime mt-2">
+                        <span>Дата: <strong>@item.PlanDate.ToString("dd.MM.yyyy")</strong></span>
+                        @if (!string.IsNullOrWhiteSpace(displayTime))
+                        {
+                            <span>•</span>
+                            <span>Время: <strong>@displayTime</strong></span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.Comment))
+                    {
+                        <div class="book-comment mt-2">@item.Comment</div>
+                    }
+
+                    @if (isTimeSelected)
+                    {
+                        <div class="book-actions mt-3">
+                            <button type="button"
+                                    class="btn btn-success btn-sm"
+                                    disabled="@(busyHistoryId == item.IdHistory)"
+                                    @onclick="() => ConfirmTime(item)">
+                                @(busyHistoryId == item.IdHistory && actionMode == "confirm"
+                                                    ? "Подтверждение..."
+                                                    : "Подтвердить")
+                </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-danger btn-sm"
+                                    disabled="@(busyHistoryId == item.IdHistory)"
+                                    @onclick="() => ToggleRejectForm(item)">
+                                Время не подходит
+                            </button>
+                        </div>
+
+            @if (isRejectFormOpen)
+                        {
+                            <div class="reject-form mt-3">
+                                <label class="form-label fw-semibold small mb-1">
+                                    Почему время не подходит?
+                                </label>
+                                <textarea class="form-control form-control-sm mb-2"
+                                          rows="2"
+                                          placeholder="Например: в это время работаю / неудобный день..."
+                                          @bind="rejectReason"></textarea>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="button"
+                                            class="btn btn-light btn-sm border"
+                                            disabled="@(busyHistoryId == item.IdHistory)"
+                                            @onclick="CancelRejectForm">
+                                        Отмена
+                                    </button>
+
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm"
+                                            disabled="@(busyHistoryId == item.IdHistory)"
+                                            @onclick="() => ResubmitOrderClient(item)">
+                                        @(busyHistoryId == item.IdHistory && actionMode == "reject"
+                                                                ? "Отправка..."
+                                                                : "Отправить и создать заявку заново")
+                    </button>
+                </div>
+            </div>
+                        }
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<style>
+    .curbooks-page {
+        max-width: 720px;
+    }
+
+    .books-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .book-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .book-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .book-pet {
+        font-size: 1rem;
+        color: #0f172a;
+    }
+
+    .book-complex {
+        font-size: 0.875rem;
+        color: #475569;
+        margin-top: 2px;
+    }
+
+    .book-datetime {
+        font-size: 0.875rem;
+        color: #334155;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .book-comment {
+        font-size: 0.84rem;
+        color: #475569;
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 8px 10px;
+    }
+
+    .status-badge {
+        font-size: 0.78rem;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 4px 10px;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+
+    .status-default {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+
+    .book-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .reject-form {
+        background: #fff8f8;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        padding: 12px;
+    }
+
+    .empty-card {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 18px;
+        color: #64748b;
+        text-align: center;
+    }
+</style>
+
+@code {
+    private int? rejectingHistoryId;
+    private string rejectReason = string.Empty;
+    private int? busyHistoryId;
+    private string? actionMode;
+
+    // Отбираем записи из State.allhistories, относящиеся к текущему клиенту
+    private List<History> clientHistories => State.allhistories
+        .Where(IsClientHistory)
+        .OrderByDescending(h => h.PlanDate)
+        .ThenByDescending(h => h.IdHistory)
+        .ToList();
+
+    private bool IsClientHistory(History h)
+    {
+
+        var currentClientId = State.User?.Clientid;
+        if (currentClientId <= 0)
+        return true;
+       
+        return h.IdOrderNavigation?.IdPetNavigation?.IdClient == currentClientId
+        || h.IdOrderNavigation?.IdPetNavigation.IdClient == currentClientId;
+
+        return true;
+    }
+
+    private static string GetStatusText(History h)
+    {
+        // Если у History или OrderClient есть свойство статуса (например, Status / StateName),
+        // подставьте его сюда. По умолчанию используем Comment, если он содержит статус.
+        return h.Comment ?? "В обработке";
+    }
+
+    private static string? GetDisplayTime(History h)
+    {
+        if (h.Time != default)
+        {
+            return h.Time.ToString("HH:mm");
+        }
+
+        if (!string.IsNullOrWhiteSpace(h.Comment) && h.Comment.StartsWith("Время:", StringComparison.OrdinalIgnoreCase))
+        {
+            var raw = h.Comment["Время:".Length..].Trim();
+            var part = raw.Split('.', ' ', ',').FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(part))
+            {
+                return part;
+            }
+        }
+
+        return null;
+    }
+
+    private void GoBack()
+    {
+        NavManager.NavigateTo("MainClient");
+    }
+
+    private void ToggleRejectForm(History item)
+    {
+        if (rejectingHistoryId == item.IdHistory)
+        {
+            rejectingHistoryId = null;
+            rejectReason = string.Empty;
+            return;
+        }
+
+        rejectingHistoryId = item.IdHistory;
+        rejectReason = string.Empty;
+    }
+
+    private void CancelRejectForm()
+    {
+        rejectingHistoryId = null;
+        rejectReason = string.Empty;
+    }
+
+    private async Task ConfirmTime(History item)
+    {
+        busyHistoryId = item.IdHistory;
+        actionMode = "confirm";
+
+        try
+        {
+            // Обновите эндпоинт под ваш контроллер подтверждения записи
+            var response = await State.client.PutAsJsonAsync($"api/History/{item.IdHistory}/confirm", new
+            {
+                idHistory = item.IdHistory,
+                status = "Подтверждено"
+            });
+
+            if (response.IsSuccessStatusCode)
+            {
+                item.Comment = "Подтверждено";
+                State.SetError("Время записи подтверждено");
+                return;
+            }
+
+            State.SetError("Не удалось подтвердить время");
+        }
+        catch
+        {
+            State.SetError("Ошибка при подтверждении, попробуйте позже");
+        }
+        finally
+        {
+            busyHistoryId = null;
+            actionMode = null;
+        }
+    }
+
+    private async Task ResubmitOrderClient(History item)
+    {
+        if (string.IsNullOrWhiteSpace(rejectReason))
+        {
+            State.SetError("Укажите причину, почему время не подходит");
+            return;
+        }
+
+        var order = item.IdOrderNavigation;
+        var idComp = order?.IdComp ?? 0;
+        var idPet = order?.IdPet ?? 0;
+
+        if (idComp <= 0 || idPet <= 0)
+        {
+            State.SetError("Не удалось определить данные исходной заявки");
+            return;
+        }
+
+        busyHistoryId = item.IdHistory;
+        actionMode = "reject";
+
+        try
+        {
+            var combinedComment = string.IsNullOrWhiteSpace(order?.Comment)
+                ? $"Время не подходит: {rejectReason.Trim()}"
+                : $"{order!.Comment} | Время не подходит: {rejectReason.Trim()}";
+
+            var payload = new
+            {
+                idcomp = idComp,
+                idpet = idPet,
+                comm = combinedComment
+            };
+
+            var response = await State.client.PostAsJsonAsync("api/Order", payload);
+
+            if (response.IsSuccessStatusCode)
+            {
+                rejectingHistoryId = null;
+                rejectReason = string.Empty;
+                State.SetError("Заявка создана заново с указанием причины");
+                NavManager.NavigateTo("MainClient");
+                return;
+            }
+
+            State.SetError("Не удалось создать новую заявку");
+        }
+        catch
+        {
+            State.SetError("Ошибка при отправке заявки, попробуйте позже");
+        }
+        finally
+        {
+            busyHistoryId = null;
+            actionMode = null;
+        }
+    }
+}
