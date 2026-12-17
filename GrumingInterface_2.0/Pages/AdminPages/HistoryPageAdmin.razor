@@ -449,13 +449,8 @@
 
         if (client is not null)
         {
-            var fullName = string.Join(" ", new[] { client.Surname, client.Name, client.Patronymic }
-                .Where(part => !string.IsNullOrWhiteSpace(part)));
-
-            if (!string.IsNullOrWhiteSpace(fullName))
-            {
-                return fullName;
-            }
+             return client.Fio;
+            
         }
 
         return pet?.IdClient is > 0 ? $"Клиент #{pet.IdClient}" : "Хозяин не указан";
