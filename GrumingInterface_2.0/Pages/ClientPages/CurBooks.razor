@@ -365,7 +365,7 @@
         {
             var response = await State.client.PostAsJsonAsync(
                 "api/History/confirm",
-                new { IdHistory = item.IdHistory }
+                new { ph = item }
             );
 
             if (response.IsSuccessStatusCode)
