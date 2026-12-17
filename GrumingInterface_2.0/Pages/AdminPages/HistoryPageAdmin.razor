@@ -16,7 +16,9 @@
     <!-- Плашка ближайшей записи -->
     @if (nearestHistory is not null)
     {
+        var nearOwner = GetOwnerFullName(nearestHistory);
         var nearPet = nearestHistory.IdOrderNavigation?.IdPetNavigation?.Name ?? "Питомец не указан";
+        var nearBreed = nearestHistory.IdOrderNavigation?.IdPetNavigation?.IdBreedNavigation?.Name;
         var nearComplex = nearestHistory.IdOrderNavigation?.IdCompNavigation?.Name;
         var nearTime = GetDisplayTime(nearestHistory);
         var isNearActive = filterMode == FilterMode.ByDate && State.AdDate == nearestHistory.PlanDate;
@@ -29,17 +31,25 @@
                     <span class="nearest-dot"></span>
                     <span>Ближайшая запись</span>
                 </div>
-                <div class="nearest-main d-flex flex-wrap align-items-center gap-1">
+                <div class="nearest-main">
+                    <strong>@nearOwner</strong>
+                </div>
+                <div class="nearest-sub d-flex flex-wrap align-items-center gap-1 mt-1">
+                    <span>Питомец: <strong>@nearPet</strong></span>
+                    @if (!string.IsNullOrWhiteSpace(nearBreed))
+                    {
+                        <span class="text-muted">(@nearBreed)</span>
+                    }
+                    <span>•</span>
                     <strong>@nearestHistory.PlanDate.ToString("dd.MM.yyyy")</strong>
                     @if (!string.IsNullOrWhiteSpace(nearTime))
                     {
                         <span>в <strong>@nearTime</strong></span>
                     }
-                    <span>•</span>
-                    <span>@nearPet</span>
                     @if (!string.IsNullOrWhiteSpace(nearComplex))
                     {
-                        <span class="text-muted">(@nearComplex)</span>
+                        <span>•</span>
+                        <span class="text-muted">@nearComplex</span>
                     }
                 </div>
             </div>
@@ -100,6 +110,7 @@
         <ul class="history-list">
             @foreach (var item in displayedHistories)
             {
+                var ownerName = GetOwnerFullName(item);
                 var petName = item.IdOrderNavigation?.IdPetNavigation?.Name ?? "Питомец не указан";
                 var breedName = item.IdOrderNavigation?.IdPetNavigation?.IdBreedNavigation?.Name;
                 var complex = item.IdOrderNavigation?.IdCompNavigation;
@@ -111,13 +122,18 @@
                 <li @key="item.IdHistory" class="history-card">
                     <div class="history-top">
                         <div>
-                            <div class="history-pet">
-                                <strong>@petName</strong>
+                            <div class="history-owner">
+                                <strong>@ownerName</strong>
+                            </div>
+
+                            <div class="history-pet-sub">
+                                Питомец: <strong>@petName</strong>
                                 @if (!string.IsNullOrWhiteSpace(breedName))
                                 {
                                     <span class="text-muted">(@breedName)</span>
                                 }
                             </div>
+
                             <div class="history-complex">Комплекс: <strong>@complexName</strong></div>
 
                             @if (services.Count > 0)
@@ -207,8 +223,13 @@
     }
 
     .nearest-main {
-        font-size: 0.92rem;
+        font-size: 0.98rem;
         color: #0f172a;
+    }
+
+    .nearest-sub {
+        font-size: 0.84rem;
+        color: #334155;
     }
 
     .nearest-cta {
@@ -254,9 +275,16 @@
         gap: 10px;
     }
 
-    .history-pet {
-        font-size: 1rem;
+    .history-owner {
+        font-size: 1.05rem;
         color: #0f172a;
+        line-height: 1.3;
+    }
+
+    .history-pet-sub {
+        font-size: 0.9rem;
+        color: #1e293b;
+        margin-top: 3px;
     }
 
     .history-complex {
@@ -371,7 +399,6 @@
 
     protected override void OnInitialized()
     {
-
         if (State.AdDate.HasValue)
         {
             selectedDate = State.AdDate.Value;
@@ -413,6 +440,25 @@
         State.AdDate = nearestHistory.PlanDate;
         selectedDate = nearestHistory.PlanDate;
         filterMode = FilterMode.ByDate;
+    }
+
+    private static string GetOwnerFullName(History h)
+    {
+        var pet = h.IdOrderNavigation?.IdPetNavigation;
+        var client = pet?.IdClientNavigation;
+
+        if (client is not null)
+        {
+            var fullName = string.Join(" ", new[] { client.Surname, client.Name, client.Patronymic }
+                .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+            if (!string.IsNullOrWhiteSpace(fullName))
+            {
+                return fullName;
+            }
+        }
+
+        return pet?.IdClient is > 0 ? $"Клиент #{pet.IdClient}" : "Хозяин не указан";
     }
 
     private static string? GetDisplayTime(History h)
