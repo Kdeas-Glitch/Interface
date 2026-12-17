@@ -76,7 +76,7 @@
             @if (filterMode == FilterMode.ByDate)
             {
                 <span>
-                    Показаны записи за <strong>@State.AdDate.ToString("dd.MM.yyyy")</strong>
+                    Показаны записи за <strong>@(State.AdDate?.ToString("dd.MM.yyyy") ?? "не выбрана")</strong>
                 </span>
             }
             else
@@ -355,9 +355,9 @@
         {
             var query = State.allhistories.AsEnumerable();
 
-            if (filterMode == FilterMode.ByDate)
+            if (filterMode == FilterMode.ByDate && State.AdDate.HasValue)
             {
-                query = query.Where(h => h.PlanDate == State.AdDate);
+                query = query.Where(h => h.PlanDate == State.AdDate.Value);
             }
 
             return query
@@ -370,9 +370,9 @@
 
     protected override void OnInitialized()
     {
-        if (State.AdDate != default)
+        if (State.AdDate.HasValue)
         {
-            selectedDate = State.AdDate;
+            selectedDate = State.AdDate.Value;
         }
         else
         {
