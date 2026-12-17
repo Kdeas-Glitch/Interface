@@ -1,0 +1,438 @@
+﻿@page "/History"
+
+<div class="history-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-0">HistoryPageAdmin</h3>
+            <div class="text-muted small">История записей, быстрый переход к ближайшему визиту и фильтр по дате</div>
+        </div>
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                @onclick="GoBack">
+            Назад
+        </button>
+    </div>
+
+    <!-- Плашка ближайшей записи -->
+    @if (nearestHistory is not null)
+    {
+        var nearPet = nearestHistory.IdOrderNavigation?.IdPetNavigation?.Name ?? "Питомец не указан";
+        var nearComplex = nearestHistory.IdOrderNavigation?.IdCompNavigation?.Name;
+        var nearTime = GetDisplayTime(nearestHistory);
+        var isNearActive = filterMode == FilterMode.ByDate && State.AdDate == nearestHistory.PlanDate;
+
+        <div class="nearest-banner @(isNearActive ? "is-active" : "") mb-3"
+             role="button"
+             @onclick="SelectNearestDate">
+            <div class="nearest-left">
+                <div class="nearest-label">
+                    <span class="nearest-dot"></span>
+                    <span>Ближайшая запись</span>
+                </div>
+                <div class="nearest-main">
+                    <strong>@nearestHistory.PlanDate.ToString("dd.MM.yyyy")</strong>
+                    @if (!string.IsNullOrWhiteSpace(nearTime))
+                    {
+                        <span>в <strong>@nearTime</strong></span>
+                    }
+                    <span>• @nearPet</span>
+                    @if (!string.IsNullOrWhiteSpace(nearComplex))
+                    {
+                        <span class="text-muted">(@nearComplex)</span>
+                    }
+                </div>
+            </div>
+            <span class="nearest-cta">
+                @(isNearActive ? "Выбрано" : "К дате")
+            </span>
+        </div>
+    }
+
+    <!-- Панель управления режимами просмотра -->
+    <div class="filter-card mb-3">
+        <div class="d-flex flex-wrap align-items-end gap-2">
+            <div class="flex-grow-1" style="min-width: 170px;">
+                <label class="form-label small fw-semibold mb-1">Дата записи</label>
+                <input type="date"
+                       class="form-control form-control-sm"
+                       value="@selectedDate.ToString("yyyy-MM-dd")"
+                       @onchange="OnDateInputChanged" />
+            </div>
+
+            <button type="button"
+                    class="btn btn-sm @(filterMode == FilterMode.ByDate ? "btn-primary" : "btn-outline-primary")"
+                    @onclick="ViewByDate">
+                Просмотреть по дате
+            </button>
+
+            <button type="button"
+                    class="btn btn-sm @(filterMode == FilterMode.All ? "btn-primary" : "btn-outline-primary")"
+                    @onclick="ViewAll">
+                Все записи
+            </button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top small text-muted">
+            @if (filterMode == FilterMode.ByDate)
+            {
+                <span>
+                    Показаны записи за <strong>@State.AdDate.ToString("dd.MM.yyyy")</strong>
+                </span>
+            }
+            else
+            {
+                <span>Показаны все записи</span>
+            }
+            <span class="badge bg-light text-dark border">@displayedHistories.Count</span>
+        </div>
+    </div>
+
+    <!-- Список записей -->
+    @if (displayedHistories.Count == 0)
+    {
+        <div class="empty-card">
+            Записей по выбранному фильтру не найдено.
+        </div>
+    }
+    else
+    {
+        <ul class="history-list">
+            @foreach (var item in displayedHistories)
+            {
+                var petName = item.IdOrderNavigation?.IdPetNavigation?.Name ?? "Питомец не указан";
+                var breedName = item.IdOrderNavigation?.IdPetNavigation?.IdBreedNavigation?.Name;
+                var complex = item.IdOrderNavigation?.IdCompNavigation;
+                var complexName = complex?.Name ?? "Комплекс не указан";
+                var services = complex?.IdServices?.ToList() ?? new();
+                var displayTime = GetDisplayTime(item);
+                var statusText = string.IsNullOrWhiteSpace(item.Status) ? "Без статуса" : item.Status;
+
+                <li @key="item.IdHistory" class="history-card">
+                    <div class="history-top">
+                        <div>
+                            <div class="history-pet">
+                                <strong>@petName</strong>
+                                @if (!string.IsNullOrWhiteSpace(breedName))
+                                {
+                                    <span class="text-muted">(@breedName)</span>
+                                }
+                            </div>
+                            <div class="history-complex">Комплекс: <strong>@complexName</strong></div>
+
+                            @if (services.Count > 0)
+                            {
+                                <div class="service-chips mt-2">
+                                    @foreach (var service in services)
+                                    {
+                                        <span class="service-chip">@service.Name</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <span class="status-badge">@statusText</span>
+                    </div>
+
+                    <div class="history-meta mt-2">
+                        <span>Дата: <strong>@item.PlanDate.ToString("dd.MM.yyyy")</strong></span>
+                        @if (!string.IsNullOrWhiteSpace(displayTime))
+                        {
+                            <span>•</span>
+                            <span>Время: <strong>@displayTime</strong></span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.Comment))
+                    {
+                        <div class="history-comment mt-2">@item.Comment</div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<style>
+    .history-page {
+        max-width: 760px;
+    }
+
+    .nearest-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        padding: 12px 16px;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+        .nearest-banner:hover {
+            border-color: #60a5fa;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+
+        .nearest-banner:active {
+            transform: scale(0.995);
+        }
+
+        .nearest-banner.is-active {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+        }
+
+    .nearest-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #1d4ed8;
+        margin-bottom: 2px;
+    }
+
+    .nearest-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2563eb;
+    }
+
+    .nearest-main {
+        font-size: 0.92rem;
+        color: #0f172a;
+    }
+
+    .nearest-cta {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #1d4ed8;
+        background: #ffffff;
+        border: 1px solid #bfdbfe;
+        border-radius: 999px;
+        padding: 4px 12px;
+        white-space: nowrap;
+    }
+
+    .filter-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .history-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .history-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .history-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .history-pet {
+        font-size: 1rem;
+        color: #0f172a;
+    }
+
+    .history-complex {
+        font-size: 0.875rem;
+        color: #475569;
+        margin-top: 2px;
+    }
+
+    .service-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .service-chip {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 0.78rem;
+    }
+
+    .status-badge {
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        padding: 4px 10px;
+        white-space: nowrap;
+    }
+
+    .history-meta {
+        font-size: 0.875rem;
+        color: #334155;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .history-comment {
+        font-size: 0.84rem;
+        color: #475569;
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 8px 10px;
+    }
+
+    .empty-card {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 18px;
+        color: #64748b;
+        text-align: center;
+    }
+</style>
+
+@code {
+    private enum FilterMode
+    {
+        All,
+        ByDate
+    }
+
+    private FilterMode filterMode = FilterMode.All;
+    private DateOnly selectedDate = DateOnly.FromDateTime(DateTime.Today);
+
+    private History? nearestHistory
+    {
+        get
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var upcoming = State.allhistories
+                .Where(h => h.PlanDate >= today)
+                .OrderBy(h => h.PlanDate)
+                .ThenBy(h => h.Time)
+                .FirstOrDefault();
+
+            if (upcoming is not null)
+            {
+                return upcoming;
+            }
+
+            // Если будущих записей нет — берём ближайшую по дате из имеющихся
+            return State.allhistories
+                .OrderBy(h => Math.Abs(h.PlanDate.DayNumber - today.DayNumber))
+                .ThenBy(h => h.Time)
+                .FirstOrDefault();
+        }
+    }
+
+    private List<History> displayedHistories
+    {
+        get
+        {
+            var query = State.allhistories.AsEnumerable();
+
+            if (filterMode == FilterMode.ByDate)
+            {
+                query = query.Where(h => h.PlanDate == State.AdDate);
+            }
+
+            return query
+                .OrderByDescending(h => h.PlanDate)
+                .ThenBy(h => h.Time)
+                .ThenByDescending(h => h.IdHistory)
+                .ToList();
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        if (State.AdDate != default)
+        {
+            selectedDate = State.AdDate;
+        }
+        else
+        {
+            State.AdDate = selectedDate;
+        }
+    }
+
+    private void OnDateInputChanged(ChangeEventArgs e)
+    {
+        if (DateOnly.TryParse(e.Value?.ToString(), out var parsed))
+        {
+            selectedDate = parsed;
+        }
+    }
+
+    private void ViewByDate()
+    {
+        State.AdDate = selectedDate;
+        filterMode = FilterMode.ByDate;
+    }
+
+    private void ViewAll()
+    {
+        filterMode = FilterMode.All;
+    }
+
+    private void SelectNearestDate()
+    {
+        if (nearestHistory is null)
+        {
+            return;
+        }
+
+        State.AdDate = nearestHistory.PlanDate;
+        selectedDate = nearestHistory.PlanDate;
+        filterMode = FilterMode.ByDate;
+    }
+
+    private static string? GetDisplayTime(History h)
+    {
+        if (h.Time != default)
+        {
+            return h.Time.ToString("HH:mm");
+        }
+
+        if (!string.IsNullOrWhiteSpace(h.Comment) && h.Comment.StartsWith("Время:", StringComparison.OrdinalIgnoreCase))
+        {
+            var raw = h.Comment["Время:".Length..].Trim();
+            var part = raw.Split('.', ' ', ',').FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(part))
+            {
+                return part;
+            }
+        }
+
+        return null;
+    }
+
+    private void GoBack()
+    {
+        NavManager.NavigateTo("MainAdmin");
+    }
+}

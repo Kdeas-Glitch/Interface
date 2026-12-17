@@ -24,6 +24,8 @@ namespace GrumingInterface_2._0
 
         public History? newBook = null;
 
+        public DateOnly? AdDate = null;
+
         public List<History> allhistories = new();
 
         public List<Breed> allbreeds = new();

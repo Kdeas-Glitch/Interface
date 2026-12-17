@@ -363,16 +363,18 @@
 
         try
         {
-            var response = await State.client.PutAsJsonAsync($"api/History/{item.IdHistory}/confirm", new
+            var response = await State.client.PostAsJsonAsync($"api/History/confirm",
+            new
             {
-                idHistory = item.IdHistory,
-                status = "Подтверждено"
+                History = item,
             });
 
             if (response.IsSuccessStatusCode)
             {
                 item.Status = "Подтверждено";
+
                 State.SetError("Время записи подтверждено");
+
                 return;
             }
 
@@ -396,10 +398,10 @@
 
         try
         {
-            var response = await State.client.PutAsJsonAsync($"api/History/{item.IdHistory}/cancel", new
+            var response = await State.client.PostAsJsonAsync($"api/History/CanceledClient",
+            new
             {
-                idHistory = item.IdHistory,
-                status = "Отменено"
+                History = item.IdHistory
             });
 
             if (response.IsSuccessStatusCode)
@@ -453,12 +455,11 @@
 
             var payload = new
             {
-                idcomp = idComp,
-                idpet = idPet,
-                comm = combinedComment
+                History = item,
+                com = combinedComment
             };
 
-            var response = await State.client.PostAsJsonAsync("api/Order", payload);
+            var response = await State.client.PostAsJsonAsync("api/History/RejectClient", payload);
 
             if (response.IsSuccessStatusCode)
             {
