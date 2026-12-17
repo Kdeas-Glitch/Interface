@@ -4,7 +4,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h3 class="mb-0">Мои записи</h3>
-            <div class="text-muted small">Подтверждение назначенного времени или запрос на подбор нового времени</div>
+            <div class="text-muted small">Подтверждение назначенного времени, перенос или отмена записи</div>
         </div>
         <button type="button"
                 class="btn btn-outline-secondary btn-sm"
@@ -24,19 +24,24 @@
         <ul class="books-list">
             @foreach (var item in clientHistories)
             {
-                var statusText = GetStatusText(item);
-                var isTimeSelected = string.Equals(statusText.Trim(), "Выбранно время", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(statusText.Trim(), "Выбрано время", StringComparison.OrdinalIgnoreCase);
+                var statusText = GetStatusText(item).Trim();
+                var isTimeSelected = string.Equals(statusText, "Выбранно время", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(statusText, "Выбрано время", StringComparison.OrdinalIgnoreCase);
+                var isConfirmed = string.Equals(statusText, "Подтверждено", StringComparison.OrdinalIgnoreCase);
 
                 var petName = item.IdOrderNavigation?.IdPetNavigation?.Name ?? "Питомец не указан";
-
                 var breedName = item.IdOrderNavigation?.IdPetNavigation?.IdBreedNavigation?.Name;
-
-                var complexName = item.IdOrderNavigation?.IdCompNavigation?.Name ?? "Комплекс не указан";
-
+                var complex = item.IdOrderNavigation?.IdCompNavigation;
+                var complexName = complex?.Name ?? "Комплекс не указан";
+                var services = complex?.IdServices?.ToList() ?? new();
                 var displayTime = GetDisplayTime(item);
-
                 var isRejectFormOpen = rejectingHistoryId == item.IdHistory;
+
+                var badgeClass = isTimeSelected
+                ? "status-pending"
+                : isConfirmed
+                ? "status-confirmed"
+                : "status-default";
 
                 <li @key="item.IdHistory" class="book-card">
                     <div class="book-top">
@@ -49,9 +54,19 @@
                                 }
                             </div>
                             <div class="book-complex">Комплекс: <strong>@complexName</strong></div>
+
+                            @if (services.Count > 0)
+                            {
+                                <div class="service-chips mt-2">
+                                    @foreach (var service in services)
+                                    {
+                                        <span class="service-chip">@service.Name</span>
+                                    }
+                                </div>
+                            }
                         </div>
 
-                        <span class="status-badge @(isTimeSelected ? "status-pending" : "status-default")">
+                        <span class="status-badge @badgeClass">
                             @statusText
                         </span>
                     </div>
@@ -70,7 +85,20 @@
                         <div class="book-comment mt-2">@item.Comment</div>
                     }
 
-                    @if (isTimeSelected)
+                    @if (isConfirmed)
+                    {
+                        <div class="book-actions mt-3">
+                            <button type="button"
+                                    class="btn btn-outline-danger btn-sm"
+                                    disabled="@(busyHistoryId == item.IdHistory)"
+                                    @onclick="() => CancelBooking(item)">
+                                @(busyHistoryId == item.IdHistory && actionMode == "cancel"
+                                                    ? "Отмена..."
+                                                    : "Отказаться от записи")
+                </button>
+            </div>
+                        }
+                    else if (isTimeSelected)
                     {
                         <div class="book-actions mt-3">
                             <button type="button"
@@ -101,22 +129,33 @@
                                           placeholder="Например: в это время работаю / неудобный день..."
                                           @bind="rejectReason"></textarea>
 
-                                <div class="d-flex justify-content-end gap-2">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                                     <button type="button"
-                                            class="btn btn-light btn-sm border"
+                                            class="btn btn-outline-danger btn-sm"
                                             disabled="@(busyHistoryId == item.IdHistory)"
-                                            @onclick="CancelRejectForm">
-                                        Отмена
-                                    </button>
+                                            @onclick="() => CancelBooking(item)">
+                                        @(busyHistoryId == item.IdHistory && actionMode == "cancel"
+                                                                ? "Отмена..."
+                                                                : "Отказаться от записи")
+                                                                                     </button>
 
-                                    <button type="button"
-                                            class="btn btn-danger btn-sm"
-                                            disabled="@(busyHistoryId == item.IdHistory)"
-                                            @onclick="() => ResubmitOrderClient(item)">
-                                        @(busyHistoryId == item.IdHistory && actionMode == "reject"
-                                                                ? "Отправка..."
-                                                                : "Отправить и создать заявку заново")
-                    </button>
+                                    <div class="d-flex gap-2">
+                                        <button type="button"
+                                                class="btn btn-light btn-sm border"
+                                                disabled="@(busyHistoryId == item.IdHistory)"
+                                                @onclick="CancelRejectForm">
+                                            Отмена
+                                        </button>
+
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm"
+                                                disabled="@(busyHistoryId == item.IdHistory)"
+                                                @onclick="() => ResubmitOrderClient(item)">
+                                            @(busyHistoryId == item.IdHistory && actionMode == "reject"
+                                                                        ? "Отправка..."
+                                                                        : "Отправить и создать заявку заново")
+                        </button>
+                    </div>
                 </div>
             </div>
                         }
@@ -167,6 +206,20 @@
         margin-top: 2px;
     }
 
+    .service-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .service-chip {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 0.78rem;
+    }
+
     .book-datetime {
         font-size: 0.875rem;
         color: #334155;
@@ -195,6 +248,12 @@
         background: #fef3c7;
         color: #92400e;
         border: 1px solid #fde68a;
+    }
+
+    .status-confirmed {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
     }
 
     .status-default {
@@ -241,20 +300,15 @@
 
     private bool IsClientHistory(History h)
     {
-
         var currentClientId = State.User?.Clientid;
-        if (currentClientId <= 0)
-        return true;
-       
-        return h.IdOrderNavigation?.IdPetNavigation?.IdClient == currentClientId
-        || h.IdOrderNavigation?.IdPetNavigation.IdClient == currentClientId;
+        if (currentClientId is null || currentClientId <= 0)
+            return true;
 
-        return true;
+        return h.IdOrderNavigation?.IdPetNavigation?.IdClient == currentClientId;
     }
 
     private static string GetStatusText(History h)
     {
-
         return h.Status ?? "В обработке";
     }
 
@@ -309,7 +363,6 @@
 
         try
         {
-            // Обновите эндпоинт под ваш контроллер подтверждения записи
             var response = await State.client.PutAsJsonAsync($"api/History/{item.IdHistory}/confirm", new
             {
                 idHistory = item.IdHistory,
@@ -318,7 +371,7 @@
 
             if (response.IsSuccessStatusCode)
             {
-                item.Comment = "Подтверждено";
+                item.Status = "Подтверждено";
                 State.SetError("Время записи подтверждено");
                 return;
             }
@@ -328,6 +381,41 @@
         catch
         {
             State.SetError("Ошибка при подтверждении, попробуйте позже");
+        }
+        finally
+        {
+            busyHistoryId = null;
+            actionMode = null;
+        }
+    }
+
+    private async Task CancelBooking(History item)
+    {
+        busyHistoryId = item.IdHistory;
+        actionMode = "cancel";
+
+        try
+        {
+            var response = await State.client.PutAsJsonAsync($"api/History/{item.IdHistory}/cancel", new
+            {
+                idHistory = item.IdHistory,
+                status = "Отменено"
+            });
+
+            if (response.IsSuccessStatusCode)
+            {
+                item.Status = "Отменено";
+                rejectingHistoryId = null;
+                rejectReason = string.Empty;
+                State.SetError("Вы отказались от записи");
+                return;
+            }
+
+            State.SetError("Не удалось отказаться от записи");
+        }
+        catch
+        {
+            State.SetError("Ошибка при отмене записи, попробуйте позже");
         }
         finally
         {
