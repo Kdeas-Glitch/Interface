@@ -29,13 +29,14 @@
                     <span class="nearest-dot"></span>
                     <span>Ближайшая запись</span>
                 </div>
-                <div class="nearest-main">
+                <div class="nearest-main d-flex flex-wrap align-items-center gap-1">
                     <strong>@nearestHistory.PlanDate.ToString("dd.MM.yyyy")</strong>
                     @if (!string.IsNullOrWhiteSpace(nearTime))
                     {
                         <span>в <strong>@nearTime</strong></span>
                     }
-                    <span>• @nearPet</span>
+                    <span>•</span>
+                    <span>@nearPet</span>
                     @if (!string.IsNullOrWhiteSpace(nearComplex))
                     {
                         <span class="text-muted">(@nearComplex)</span>
