@@ -3,58 +3,174 @@
 @inject IJSRuntime JS
 @inject NavigationManager NavManager
 
+<PageTitle>Регистрация</PageTitle>
 
-<h3>Регистрация</h3>
+<div class="reg-page container py-3">
+    <div class="reg-header mb-3">
+        <h3 class="qwe mb-1">Регистрация</h3>
+        <div class="text-muted small">Заполните контактные данные, чтобы продолжить работу с приложением</div>
+    </div>
 
-<div>
-    <p>ФИО: </p>
-    <input type="text" @bind=fio/>
-</div>
-
-<div>
-    <p>Номер телефона: </p>
-    <input type="number" @bind=number />
-</div>
-
-<button @onclick=Registrate>Зарегестироваться</button>
-
-@code {
-    public string fio="";
-    public int? number=8;
-    private long vk = 0;
-    private readonly IJSRuntime _js;
-
-    protected override async Task OnInitializedAsync()
+    @if (isSuccess)
     {
-        vk = State.User.Id;
+        <div class="success-card">
+            <div class="success-badge">✓</div>
+            <h4 class="success-title mb-1">Регистрация успешно</h4>
+            <p class="text-muted small mb-4">
+                Ваш профиль сохранён. Нажмите «Далее», чтобы перейти на главный экран.
+            </p>
+            <button type="button"
+                    class="btn btn-primary w-100"
+                    @onclick="GoNext">
+                Далее
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="reg-card">
+            <div class="mb-3">
+                <label for="regFio" class="form-label fw-semibold small mb-1">ФИО</label>
+                <input id="regFio"
+                       type="text"
+                       class="form-control"
+                       placeholder="Введите ваше имя и фамилию"
+                       @bind="fio"
+                       @bind:event="oninput" />
+            </div>
 
-        fio = State.User.FirstName+' '+State.User.LastName;
+            <div class="mb-3">
+                <label for="regPhone" class="form-label fw-semibold small mb-1">Номер телефона</label>
+                <input id="regPhone"
+                       type="number"
+                       class="form-control"
+                       placeholder="89001234567"
+                       @bind="number"
+                       @bind:event="oninput" />
+            </div>
 
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger py-2 small mb-3">@errorMessage</div>
+            }
+
+            <button type="button"
+                    class="btn btn-primary w-100"
+                    disabled="@(isSubmitting || string.IsNullOrWhiteSpace(fio))"
+                    @onclick="Registrate">
+                @(isSubmitting ? "Сохранение..." : "Зарегистрироваться")
+            </button>
+        </div>
+    }
+</div>
+
+<style>
+    .reg-page {
+        max-width: 520px;
     }
 
-    public async void Registrate()
+    .reg-card,
+    .success-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .success-card {
+        text-align: center;
+        border-color: #bbf7d0;
+        background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 55%);
+    }
+
+    .success-badge {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        border-radius: 999px;
+        background: #16a34a;
+        color: #ffffff;
+        font-size: 1.4rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+    }
+
+    .success-title {
+        color: #14532d;
+        font-weight: 700;
+    }
+</style>
+
+@code {
+    public string fio = "";
+    public int? number = 8;
+    private long vk = 0;
+
+    private bool isSubmitting;
+    private bool isSuccess;
+    private string? errorMessage;
+
+    protected override void OnInitialized()
     {
-        if (fio == "")
+        if (State.User is not null)
         {
+            vk = State.User.Id;
+            fio = $"{State.User.FirstName} {State.User.LastName}".Trim();
+        }
+    }
+
+    public async Task Registrate()
+    {
+        var trimmedFio = fio.Trim();
+        if (string.IsNullOrWhiteSpace(trimmedFio))
+        {
+            errorMessage = "Введите имя";
             State.SetError("Введите имя");
             return;
         }
 
-        var r = await State.client.PostAsJsonAsync(
-                $"api/Users",
+        isSubmitting = true;
+        errorMessage = null;
+
+        try
+        {
+            var r = await State.client.PostAsJsonAsync(
+                "api/Users",
                 new
                 {
-                    fio = this.fio,
+                    fio = trimmedFio,
                     num = number,
                     vk = this.vk
                 }
             );
 
-        if (r.IsSuccessStatusCode)
-        {
-            NavManager.NavigateTo("MainClient");
+            if (r.IsSuccessStatusCode)
+            {
+                State.SetError("");
+                isSuccess = true;
+                return;
+            }
 
-            State.SetError("");
+            errorMessage = "Не удалось завершить регистрацию. Попробуйте ещё раз.";
+            State.SetError(errorMessage);
         }
+        catch
+        {
+            errorMessage = "Ошибка соединения с сервером.";
+            State.SetError(errorMessage);
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void GoNext()
+    {
+        NavManager.NavigateTo("MainClient");
     }
 }
