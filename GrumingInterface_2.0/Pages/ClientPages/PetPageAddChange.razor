@@ -1,46 +1,131 @@
 ﻿@page "/PetsChange"
 
-<h3>Питомец</h3>
+<PageTitle>Питомец</PageTitle>
 
+<div class="pet-edit-page container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="qwe mb-0">@(change ? "Редактирование питомца" : "Новый питомец")</h3>
+            <div class="text-muted small">
+                @(change ? "Обновите кличку, вид или породу питомца" : "Заполните данные, чтобы добавить питомца")
+            </div>
+        </div>
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                disabled="@isSaving"
+                @onclick="Back">
+            Назад
+        </button>
+    </div>
 
-<input id="Filter"
-       type="text"
-       @bind="curP.Name"/>
+    <div class="pet-form-card">
+        <div class="mode-banner @(change ? "mode-banner-edit" : "mode-banner-new") mb-3">
+            @if (change)
+            {
+                <span>Режим: <strong>изменение карточки</strong> (ID: @curP.IdPet)</span>
+            }
+            else
+            {
+                <span>Режим: <strong>добавление нового питомца</strong></span>
+            }
+        </div>
 
-<AutocompleteInput TItem="TypeAnimal"
-                   Items="@types"
-                   NameSelector="@(b => b.Name)"
-                   @bind-SelectedItem="selectedType"
-                   OnItemSelected="HandleTypeSelected"
-                   OnInputFinished="HandleInputFinished"
-                   Placeholder="Введите название животного..." />
+        <div class="mb-3">
+            <label for="Filter" class="form-label fw-semibold small mb-1">Кличка питомца</label>
+            <input id="Filter"
+                   type="text"
+                   class="form-control"
+                   placeholder="Например: Барсик, Рекс..."
+                   @bind="curP.Name"
+                   @bind:event="oninput" />
+        </div>
 
-<AutocompleteInput TItem="Breed"
-                 Items="@breeds"
-                 NameSelector="@(b => b.Name)"
-                 @bind-SelectedItem="selectedBreed"
-                 Placeholder="Введите название породы..." />
+        <div class="mb-3">
+            <label class="form-label fw-semibold small mb-1">Вид животного</label>
+            <AutocompleteInput TItem="TypeAnimal"
+                               Items="@types"
+                               NameSelector="@(b => b.Name)"
+                               @bind-SelectedItem="selectedType"
+                               OnItemSelected="HandleTypeSelected"
+                               OnInputFinished="HandleInputFinished"
+                               Placeholder="Введите название животного..." />
+        </div>
 
+        <div class="mb-3">
+            <label class="form-label fw-semibold small mb-1">Порода</label>
+            <AutocompleteInput TItem="Breed"
+                               Items="@breeds"
+                               NameSelector="@(b => b.Name)"
+                               @bind-SelectedItem="selectedBreed"
+                               Placeholder="Введите название породы..." />
+        </div>
 
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="alert alert-danger py-2 small mb-3">@errorMessage</div>
+        }
 
-<button onclick=@Save>@type</button>
-<button onclick=@Back>Назад</button>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    disabled="@isSaving"
+                    @onclick="Back">
+                Назад
+            </button>
 
+            <button type="button"
+                    class="btn btn-primary flex-grow-1"
+                    disabled="@isSaving"
+                    @onclick="Save">
+                @(isSaving ? "Сохранение..." : type)
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .pet-edit-page {
+        max-width: 560px;
+    }
+
+    .pet-form-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .mode-banner {
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 0.88rem;
+    }
+
+    .mode-banner-new {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+    }
+
+    .mode-banner-edit {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e3a8a;
+    }
+</style>
 
 @code {
     private string type = "Изменить";
-
-    bool change = false;
+    private bool change;
+    private bool isSaving;
+    private string? errorMessage;
 
     private ClientPet curP = new();
-
     private List<Breed> breeds = new();
-
-    private Breed? selectedBreed = null;
-
+    private Breed? selectedBreed;
     private List<TypeAnimal> types = new();
-
-    private TypeAnimal? selectedType = null;
+    private TypeAnimal? selectedType;
 
     private void Back()
     {
@@ -48,122 +133,172 @@
         NavManager.NavigateTo("Petes");
     }
 
-    protected override async Task OnInitializedAsync()
+    private void SetPageError(string message)
     {
+        errorMessage = message;
+        State.SetError(message);
+    }
 
-        breeds = State.allbreeds;
-
-        var t = State.alltypes;
-
-        foreach (var i in t)
-        {
-            types.Add(i);
-        }
+    protected override void OnInitialized()
+    {
+        breeds = State.allbreeds?.ToList() ?? new List<Breed>();
+        types = State.alltypes?.ToList() ?? new List<TypeAnimal>();
 
         if (State.curPetClient == -1)
         {
+            change = false;
             type = "Добавить";
+            curP = new ClientPet();
             return;
         }
 
-        change = true;
-
-        curP = State.allpets.FirstOrDefault(i => i.IdPet == State.curPetClient);
-
-        selectedBreed = State.allbreeds.FirstOrDefault(q => q.IdBreed == curP.IdBreed);
-
-        selectedType = types.FirstOrDefault( i=>i.IdType== selectedBreed.IdType);
-
-        if (curP == null)
+        var existing = State.allpets?.FirstOrDefault(i => i.IdPet == State.curPetClient);
+        if (existing is null)
         {
-            State.SetError("Ошибка выберите заново");
+            SetPageError("Ошибка: выберите питомца заново");
+            State.curPetClient = -1;
             NavManager.NavigateTo("Petes");
             return;
         }
 
+        change = true;
+        type = "Изменить";
+        curP = existing;
+
+        selectedBreed = State.allbreeds?.FirstOrDefault(q => q.IdBreed == curP.IdBreed);
+        if (selectedBreed is not null)
+        {
+            selectedType = types.FirstOrDefault(i => i.IdType == selectedBreed.IdType);
+            if (selectedType is not null)
+            {
+                breeds = State.allbreeds?
+                    .Where(i => i.IdType == selectedType.IdType)
+                    .ToList() ?? new List<Breed>();
+            }
+        }
     }
 
     private async Task Save()
     {
-        if (curP.Name == "")
-            State.SetError("Имя обязательно");
-
-        if (selectedBreed == null)
-            State.SetError("Порода обязательна");
-
-
-        if (change)
-        {
-            State.curPetClient = -1;
-            var r = await State.client.PatchAsJsonAsync(
-                $"api/Pets{curP.IdPet}",
-                new
-                {
-                    Name = curP.Name,
-                    idBreed = selectedBreed.IdBreed
-                }
-            );
-
-            if (r.IsSuccessStatusCode)
-            {
-                State.UpdateClientPets();
-                NavManager.NavigateTo("Petes");
-            }
-            else
-            {
-                State.SetError("Ошибка, попробуйте позже");
-            }
-        }
-        else
-        {
-            var r = await State.client.PostAsJsonAsync(
-                "api/Pets",
-                new
-                {
-                    Name = curP.Name,
-                    Type = selectedBreed.IdType,
-                    idBreed = selectedBreed.IdBreed,
-                    idclient = State.User.Clientid
-                }
-            );
-
-            if (r.IsSuccessStatusCode)
-            {
-                State.UpdateClientPets();
-                NavManager.NavigateTo("Petes");
-            }
-            else
-            {
-                State.SetError("Ошибка, попробуйте позже");
-            }
-        }
-    }
-
-
-    private async Task HandleTypeSelected(TypeAnimal? item)
-    {
-        if (item is null)
+        if (isSaving)
             return;
 
-        breeds = State.allbreeds.Where(i => i.IdType==selectedType.IdType).ToList();
-    }
+        errorMessage = null;
 
-    private async Task HandleInputFinished(string text)
-    {
-
-        if (selectedType is null && !string.IsNullOrWhiteSpace(text))
+        var trimmedName = curP.Name?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(trimmedName))
         {
-            var s = State.allbreeds.FirstOrDefault(q => q.Name==text);
+            SetPageError("Имя обязательно");
+            return;
+        }
 
-            if(s==null){
-                State.SetError("Такого животного нет в списке");
-                selectedType = null;
+        if (selectedBreed is null)
+        {
+            SetPageError("Порода обязательна");
+            return;
+        }
+
+        if (!change && State.User is null)
+        {
+            SetPageError("Не удалось определить пользователя");
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            HttpResponseMessage response;
+
+            if (change)
+            {
+                response = await State.client.PatchAsJsonAsync(
+                    $"api/Pets/{curP.IdPet}",
+                    new
+                    {
+                        Name = trimmedName,
+                        idBreed = selectedBreed.IdBreed
+                    });
             }
-
             else
             {
-                breeds = State.allbreeds.Where(i => i.IdType == selectedType.IdType).ToList();
+                response = await State.client.PostAsJsonAsync(
+                    "api/Pets",
+                    new
+                    {
+                        Name = trimmedName,
+                        Type = selectedBreed.IdType,
+                        idBreed = selectedBreed.IdBreed,
+                        idclient = State.User!.Clientid
+                    });
             }
+
+            if (response.IsSuccessStatusCode)
+            {
+                State.curPetClient = -1;
+                State.SetError("");
+                State.UpdateClientPets();
+                NavManager.NavigateTo("Petes");
+                return;
+            }
+
+            SetPageError("Ошибка при сохранении, попробуйте позже");
         }
+        catch
+        {
+            SetPageError("Ошибка соединения с сервером");
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private Task HandleTypeSelected(TypeAnimal? item)
+    {
+        errorMessage = null;
+
+        if (item is null)
+        {
+            breeds = State.allbreeds?.ToList() ?? new List<Breed>();
+            selectedBreed = null;
+            return Task.CompletedTask;
+        }
+
+        breeds = State.allbreeds?
+            .Where(i => i.IdType == item.IdType)
+            .ToList() ?? new List<Breed>();
+
+        if (selectedBreed is not null && selectedBreed.IdType != item.IdType)
+        {
+            selectedBreed = null;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private Task HandleInputFinished(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return Task.CompletedTask;
+
+        var matchedType = types.FirstOrDefault(q =>
+            !string.IsNullOrWhiteSpace(q.Name) &&
+            q.Name.Equals(text.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        if (matchedType is null)
+        {
+            selectedType = null;
+            SetPageError("Такого животного нет в списке");
+            return Task.CompletedTask;
+        }
+
+        errorMessage = null;
+        selectedType = matchedType;
+        breeds = State.allbreeds?
+            .Where(i => i.IdType == matchedType.IdType)
+            .ToList() ?? new List<Breed>();
+
+        return Task.CompletedTask;
     }
 }
