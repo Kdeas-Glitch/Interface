@@ -123,6 +123,7 @@
     public async Task Registrate()
     {
         var trimmedFio = fio.Trim();
+
         if (string.IsNullOrWhiteSpace(trimmedFio))
         {
             errorMessage = "Введите имя";
